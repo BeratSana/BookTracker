@@ -1,0 +1,650 @@
+@model BookTracker.ViewModels.AddManualBookViewModel
+@{
+    ViewData["Title"] = "Manuel Kitap Ekle";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/library.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="card shadow-lg border-0 mb-4 add-manual-header">
+                <div class="card-header bg-gradient-success text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Manuel Kitap Ekle
+                    </h3>
+                    <p class="mb-0 mt-2 opacity-75">Kendi kitabınızı manuel olarak kütüphanenize ekleyin</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form asp-action="AddManual" method="post" class="needs-validation" novalidate enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger slide-down" role="alert"></div>
+                        
+                        <!-- Book Cover Upload -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 text-center">
+                                <div class="cover-upload-area">
+                                    <div class="cover-preview" id="coverPreview">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                        <p class="mt-2 mb-0 small text-muted">Kapak Resmi</p>
+                                    </div>
+                                    <input type="file" id="coverInput" accept="image/*" class="d-none" />
+                                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="$('#coverInput').click()">
+                                        <i class="fas fa-upload me-1"></i>
+                                        Resim Yükle
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    <strong>İpucu:</strong> Kitabınızın kapak resmini yükleyebilir veya URL olarak girebilirsiniz. 
+                                    Bu sayede kütüphanenizde kitabınızı kolayca tanıyabilirsiniz.
+                                </div>
+                                
+                                <!-- Thumbnail URL Alternative -->
+                                <div class="mb-3">
+                                    <label asp-for="ThumbnailUrl" class="form-label fw-bold">
+                                        <i class="fas fa-link me-1 text-info"></i>
+                                        Kapak Resmi URL (Opsiyonel)
+                                    </label>
+                                    <input asp-for="ThumbnailUrl" class="form-control" 
+                                           placeholder="https://example.com/book-cover.jpg" />
+                                    <span asp-validation-for="ThumbnailUrl" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Resim dosyası yerine URL girebilirsiniz
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Basic Book Information -->
+                        <div class="card border-primary mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-book me-2"></i>
+                                    Temel Bilgiler
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Title -->
+                                <div class="mb-3">
+                                    <label asp-for="Title" class="form-label fw-bold required">
+                                        <i class="fas fa-heading me-1 text-primary"></i>
+                                        Kitap Adı
+                                    </label>
+                                    <input asp-for="Title" class="form-control form-control-lg" 
+                                           placeholder="Kitabın adını girin..." required />
+                                    <span asp-validation-for="Title" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Authors -->
+                                <div class="mb-3">
+                                    <label asp-for="Authors" class="form-label fw-bold required">
+                                        <i class="fas fa-user-edit me-1 text-secondary"></i>
+                                        Yazar(lar)
+                                    </label>
+                                    <input asp-for="Authors" class="form-control form-control-lg" 
+                                           placeholder="Yazar adı (birden fazla yazar için virgül kullanın)" required />
+                                    <span asp-validation-for="Authors" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Örnek: Orhan Pamuk, Ahmet Ümit, Elif Şafak
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-3">
+                                    <label asp-for="Description" class="form-label fw-bold">
+                                        <i class="fas fa-align-left me-1 text-info"></i>
+                                        Açıklama
+                                    </label>
+                                    <textarea asp-for="Description" class="form-control description-textarea" rows="4" 
+                                              placeholder="Kitap hakkında kısa bir açıklama yazın..."></textarea>
+                                    <span asp-validation-for="Description" class="text-danger small"></span>
+                                    <div class="form-text d-flex justify-content-between">
+                                        <span>
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Kitabın konusu, türü veya önemli özellikleri
+                                        </span>
+                                        <span class="char-counter">
+                                            <span class="current-chars">0</span>/1000
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <div class="card border-secondary mb-4">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Ek Bilgiler (Opsiyonel)
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <!-- Published Date -->
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="PublishedDate" class="form-label fw-bold">
+                                            <i class="fas fa-calendar me-1 text-warning"></i>
+                                            Yayın Tarihi
+                                        </label>
+                                        <input asp-for="PublishedDate" class="form-control" type="date" />
+                                        <span asp-validation-for="PublishedDate" class="text-danger small"></span>
+                                    </div>
+
+                                    <!-- Page Count -->
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="PageCount" class="form-label fw-bold">
+                                            <i class="fas fa-file-alt me-1 text-success"></i>
+                                            Sayfa Sayısı
+                                        </label>
+                                        <input asp-for="PageCount" class="form-control" type="number" min="1" max="10000" 
+                                               placeholder="Örn: 320" />
+                                        <span asp-validation-for="PageCount" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Categories -->
+                                <div class="mb-3">
+                                    <label asp-for="Categories" class="form-label fw-bold">
+                                        <i class="fas fa-tags me-1 text-danger"></i>
+                                        Kategoriler/Türler
+                                    </label>
+                                    <input asp-for="Categories" class="form-control" 
+                                           placeholder="Roman, Polisiye, Bilim Kurgu (virgül ile ayırın)" />
+                                    <span asp-validation-for="Categories" class="text-danger small"></span>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Kitabın türü veya kategorileri (virgül ile ayırın)
+                                    </div>
+                                </div>
+
+                                <!-- Language -->
+                                <div class="mb-3">
+                                    <label asp-for="Language" class="form-label fw-bold">
+                                        <i class="fas fa-language me-1 text-primary"></i>
+                                        Dil
+                                    </label>
+                                    <select asp-for="Language" class="form-select">
+                                        <option value="">Dil Seçin</option>
+                                        <option value="tr">Türkçe</option>
+                                        <option value="en">İngilizce</option>
+                                        <option value="fr">Fransızca</option>
+                                        <option value="de">Almanca</option>
+                                        <option value="es">İspanyolca</option>
+                                        <option value="it">İtalyanca</option>
+                                        <option value="ru">Rusça</option>
+                                        <option value="ar">Arapça</option>
+                                        <option value="ja">Japonca</option>
+                                        <option value="ko">Korece</option>
+                                        <option value="zh">Çince</option>
+                                        <option value="other">Diğer</option>
+                                    </select>
+                                    <span asp-validation-for="Language" class="text-danger small"></span>
+                                </div>
+
+                                <!-- ISBN -->
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="ISBN10" class="form-label fw-bold">
+                                            <i class="fas fa-barcode me-1 text-info"></i>
+                                            ISBN-10
+                                        </label>
+                                        <input asp-for="ISBN10" class="form-control" 
+                                               placeholder="1234567890" maxlength="10" />
+                                        <span asp-validation-for="ISBN10" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="ISBN13" class="form-label fw-bold">
+                                            <i class="fas fa-barcode me-1 text-info"></i>
+                                            ISBN-13
+                                        </label>
+                                        <input asp-for="ISBN13" class="form-control" 
+                                               placeholder="9781234567890" maxlength="13" />
+                                        <span asp-validation-for="ISBN13" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reading Information -->
+                        <div class="card border-warning mb-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-bookmark me-2"></i>
+                                    Okuma Bilgileri
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Reading Status -->
+                                <div class="mb-3">
+                                    <label asp-for="Status" class="form-label fw-bold">
+                                        <i class="fas fa-list me-1 text-primary"></i>
+                                        Okuma Durumu
+                                    </label>
+                                    <select asp-for="Status" class="form-select form-select-lg status-select">
+                                        <option value="1">📚 Okumak İstiyorum</option>
+                                        <option value="2">📖 Şu Anda Okuyorum</option>
+                                        <option value="3" selected>✅ Okudum</option>
+                                        <option value="4">❌ Yarıda Bıraktım</option>
+                                    </select>
+                                    <span asp-validation-for="Status" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Rating -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-star me-1 text-warning"></i>
+                                        Puanınız
+                                    </label>
+                                    <div class="rating-container">
+                                        <div class="star-rating" data-rating="0">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="far fa-star star" data-rating="@i"></i>
+                                            }
+                                        </div>
+                                        <input asp-for="Rating" type="hidden" class="rating-input" />
+                                        <div class="rating-text mt-2">
+                                            <span class="badge bg-warning text-dark rating-badge">Puan: <span class="rating-value">0</span>/5</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="fas fa-lightbulb me-1"></i>
+                                        Kitaba vereceğiniz puanı seçin (opsiyonel)
+                                    </div>
+                                </div>
+
+                                <!-- Favorite -->
+                                <div class="mb-3">
+                                    <div class="form-check form-switch form-check-lg">
+                                        <input asp-for="IsFavorite" class="form-check-input favorite-switch" type="checkbox" role="switch" />
+                                        <label asp-for="IsFavorite" class="form-check-label fw-bold">
+                                            <i class="far fa-heart me-1 text-danger"></i>
+                                            <span class="favorite-text">Favorilerime ekle</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Notes -->
+                                <div class="mb-3">
+                                    <label asp-for="Notes" class="form-label fw-bold">
+                                        <i class="fas fa-sticky-note me-1 text-info"></i>
+                                        Notlarınız
+                                    </label>
+                                    <textarea asp-for="Notes" class="form-control notes-textarea" rows="4" 
+                                              placeholder="Bu kitap hakkındaki ilk düşüncelerinizi yazabilirsiniz..."></textarea>
+                                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                                    <div class="form-text d-flex justify-content-between">
+                                        <span>
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Kişisel notlarınız ve düşünceleriniz
+                                        </span>
+                                        <span class="notes-char-counter">
+                                            <span class="notes-current-chars">0</span>/2000
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <button type="submit" class="btn btn-success btn-lg px-4 save-btn">
+                                <i class="fas fa-plus me-2"></i>
+                                <span class="btn-text">Kitabı Kütüphaneye Ekle</span>
+                            </button>
+                            <div class="d-flex gap-2">
+                                <a asp-controller="BookSearch" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">
+                                    <i class="fas fa-search me-2"></i>
+                                    Google'da Ara
+                                </a>
+                                <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Kütüphaneye Dön
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+        $(document).ready(function() {
+            // Cover Image Preview
+            $('#coverInput').change(function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#coverPreview').html(`
+                            <img src="${e.target.result}" alt="Cover Preview" 
+                                 class="img-fluid rounded shadow" style="max-height: 200px; width: auto;">
+                            <p class="mt-2 mb-0 small text-success">
+                                <i class="fas fa-check me-1"></i>
+                                Resim yüklendi
+                            </p>
+                        `);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Thumbnail URL Preview
+            $('input[name="ThumbnailUrl"]').on('input blur', function() {
+                const url = $(this).val();
+                if (url && isValidImageUrl(url)) {
+                    $('#coverPreview').html(`
+                        <img src="${url}" alt="Cover Preview" 
+                             class="img-fluid rounded shadow" 
+                             style="max-height: 200px; width: auto;"
+                             onerror="showInvalidImage()">
+                        <p class="mt-2 mb-0 small text-info">
+                            <i class="fas fa-link me-1"></i>
+                            URL'den yüklendi
+                        </p>
+                    `);
+                } else if (url) {
+                    showInvalidImage();
+                }
+            });
+            
+            function isValidImageUrl(url) {
+                return /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(url) || url.includes('googleusercontent.com');
+            }
+            
+            window.showInvalidImage = function() {
+                $('#coverPreview').html(`
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                    <p class="mt-2 mb-0 small text-warning">Geçersiz resim URL'si</p>
+                `);
+            };
+            
+            // Star Rating System
+            let currentRating = 0;
+            
+            $('.star').click(function() {
+                currentRating = parseInt($(this).data('rating'));
+                updateStars(currentRating);
+                $('.rating-input').val(currentRating);
+                
+                $('.rating-badge').addClass('pulse-animation');
+                setTimeout(() => $('.rating-badge').removeClass('pulse-animation'), 500);
+            });
+            
+            $('.star').hover(
+                function() {
+                    const hoverRating = parseInt($(this).data('rating'));
+                    updateStars(hoverRating, true);
+                },
+                function() {
+                    updateStars(currentRating);
+                }
+            );
+            
+            function updateStars(rating, isHover = false) {
+                $('.star').each(function(index) {
+                    const starRating = index + 1;
+                    if (starRating <= rating) {
+                        $(this).removeClass('far').addClass('fas text-warning');
+                        if (isHover) $(this).addClass('star-hover');
+                    } else {
+                        $(this).removeClass('fas text-warning star-hover').addClass('far text-muted');
+                    }
+                });
+                
+                if (!isHover) {
+                    $('.rating-value').text(rating);
+                }
+            }
+            
+            // Favorite Toggle
+            $('.favorite-switch').change(function() {
+                const favoriteText = $('.favorite-text');
+                const icon = favoriteText.find('i');
+                
+                if ($(this).is(':checked')) {
+                    favoriteText.addClass('text-danger');
+                    icon.addClass('fas').removeClass('far');
+                    favoriteText.find('span').text('Favorilerimde');
+                } else {
+                    favoriteText.removeClass('text-danger');
+                    icon.addClass('far').removeClass('fas');
+                    favoriteText.find('span').text('Favorilerime ekle');
+                }
+                
+                icon.addClass('heart-pulse');
+                setTimeout(() => icon.removeClass('heart-pulse'), 600);
+            });
+            
+            // Character Counters
+            $('.description-textarea').on('input', function() {
+                updateCharCounter($(this), $('.char-counter .current-chars'), 1000);
+            });
+            
+            $('.notes-textarea').on('input', function() {
+                updateCharCounter($(this), $('.notes-char-counter .notes-current-chars'), 2000);
+            });
+            
+            function updateCharCounter(textarea, counter, maxLength) {
+                const currentLength = textarea.val().length;
+                counter.text(currentLength);
+                
+                const counterParent = counter.parent();
+                if (currentLength > maxLength * 0.9) {
+                    counterParent.addClass('text-warning');
+                } else if (currentLength > maxLength * 0.95) {
+                    counterParent.addClass('text-danger').removeClass('text-warning');
+                } else {
+                    counterParent.removeClass('text-warning text-danger');
+                }
+            }
+            
+            // Form Validation
+            $('.needs-validation').submit(function(e) {
+                const form = this;
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Find first invalid field and focus
+                    const firstInvalid = $(form).find(':invalid').first();
+                    firstInvalid.focus();
+                    
+                    showToast('error', 'Lütfen zorunlu alanları doldurun!');
+                }
+                $(form).addClass('was-validated');
+            });
+            
+            // Form Submission Animation
+            $('.save-btn').click(function() {
+                const btn = $(this);
+                const btnText = btn.find('.btn-text');
+                const originalText = btnText.text();
+                
+                setTimeout(() => {
+                    btn.prop('disabled', true);
+                    btnText.html('<i class="fas fa-spinner fa-spin me-2"></i>Ekleniyor...');
+                    
+                    setTimeout(() => {
+                        btn.prop('disabled', false);
+                        btnText.text(originalText);
+                    }, 3000);
+                }, 100);
+            });
+            
+            // Smooth animations on load
+            $('.add-manual-header').addClass('fade-in-down');
+            
+            // Title auto-capitalization
+            $('input[name="Title"]').on('input', function() {
+                let value = $(this).val();
+                // Auto-capitalize first letter of each word
+                value = value.replace(/\b\w/g, l => l.toUpperCase());
+                $(this).val(value);
+            });
+            
+            // Authors formatting
+            $('input[name="Authors"]').on('blur', function() {
+                let value = $(this).val();
+                // Clean up author formatting
+                value = value.replace(/\s*,\s*/g, ', ').replace(/,$/, '');
+                $(this).val(value);
+            });
+            
+            // Initialize character counters
+            $('.description-textarea, .notes-textarea').trigger('input');
+        });
+        
+        function showToast(type, message) {
+            const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const title = type === 'success' ? 'Başarılı' : 'Hata';
+            
+            const toast = $(`
+                <div class="toast border-0 ${toastClass} text-white" role="alert">
+                    <div class="toast-header ${toastClass} text-white border-0">
+                        <i class="fas ${iconClass} me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">${message}</div>
+                </div>
+            `);
+            
+            $('.toast-container').append(toast);
+            const bsToast = new bootstrap.Toast(toast[0], { autohide: true, delay: 4000 });
+            bsToast.show();
+            
+            toast.on('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+    </script>
+
+    <style>
+        .add-manual-header {
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+            @@keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .cover-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .cover-upload-area:hover {
+            border-color: #0d6efd;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        
+        .cover-preview {
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .star {
+            cursor: pointer;
+            font-size: 1.5rem;
+            margin-right: 5px;
+            transition: all 0.2s ease;
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .star-hover {
+            transform: scale(1.2) !important;
+        }
+        
+        .pulse-animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+            @@keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .heart-pulse {
+            animation: heartPulse 0.6s ease-in-out;
+        }
+        
+            @@keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(0.9); }
+            75% { transform: scale(1.1); }
+        }
+        
+        .required::after {
+            content: " *";
+            color: #dc3545;
+        }
+        
+        .form-control:invalid {
+            border-color: #dc3545;
+        }
+        
+        .form-control:valid {
+            border-color: #198754;
+        }
+        
+        .rating-container {
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-check-lg .form-check-input {
+            width: 2.5rem;
+            height: 1.25rem;
+        }
+        
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #198754, #146c43);
+        }
+    </style>
+}

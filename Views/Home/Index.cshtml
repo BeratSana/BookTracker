@@ -1,0 +1,256 @@
+﻿@model BookTracker.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+}
+
+@if (User.Identity!.IsAuthenticated)
+{
+    <!-- Giriş yapmış kullanıcı için dashboard -->
+    <div class="container py-4">
+        <!-- Welcome Section -->
+        <div class="welcome-banner text-center mb-4">
+            <h1 class="welcome-title">
+                <i class="fas fa-book-reader me-2"></i>
+                Hoş geldin, @User.Identity.Name!
+            </h1>
+            <p class="welcome-subtitle">Kişisel kitap kütüphanende neler oluyor?</p>
+        </div>
+
+        @if (Model.HasBooks)
+        {
+            <!-- Statistics Cards -->
+            <div class="stats-grid mb-4">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-books"></i>
+                    </div>
+                    <span class="stats-number">@Model.TotalBooks</span>
+                    <span class="stats-label">Toplam Kitap</span>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <span class="stats-number">@Model.ReadBooks</span>
+                    <span class="stats-label">Okundu</span>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <span class="stats-number">@Model.CurrentlyReadingCount</span>
+                    <span class="stats-label">Okunuyor</span>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-bookmark"></i>
+                    </div>
+                    <span class="stats-number">@Model.WantToReadCount</span>
+                    <span class="stats-label">İstek Listesi</span>
+                </div>
+            </div>
+
+            <!-- Hızlı Kitap Ekleme -->
+            <div class="quick-add-section mb-4">
+                <h3 class="quick-add-title">Hızlı Kitap Ekleme</h3>
+                <div class="quick-add-grid">
+                    <a asp-controller="BookSearch" asp-action="Index" class="quick-add-btn">
+                        <div class="quick-add-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <span class="quick-add-text">Google'da Ara</span>
+                    </a>
+                    <a asp-controller="Library" asp-action="AddManual" class="quick-add-btn">
+                        <div class="quick-add-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <span class="quick-add-text">Manuel Ekle</span>
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.CurrentlyReadingBooks?.Any() == true)
+            {
+                <!-- Şu Anda Okuduğun Kitaplar -->
+                <div class="recent-books-section mb-4">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-book-open me-2"></i>
+                            Şu Anda Okuyorum
+                        </h3>
+                        <a asp-controller="Library" asp-action="Index" asp-route-status="CurrentlyReading" class="view-all-link">
+                            <i class="fas fa-arrow-right me-1"></i>
+                            Tümünü Gör
+                        </a>
+                    </div>
+                    <div class="books-grid">
+                        @foreach (var userBook in Model.CurrentlyReadingBooks)
+                        {
+                            <div class="book-card">
+                                <div class="book-cover">
+                                    @if (!string.IsNullOrEmpty(userBook.Book.ThumbnailUrl))
+                                    {
+                                        <img src="@userBook.Book.ThumbnailUrl" alt="@userBook.Book.Title" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-book book-cover-placeholder"></i>
+                                    }
+                                </div>
+                                <h6 class="book-title">@userBook.Book.Title</h6>
+                                <p class="book-author">@userBook.Book.Authors</p>
+                                <div class="book-status status-reading">Okunuyor</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.RecentlyAddedBooks?.Any() == true)
+            {
+                <!-- Son Eklenen Kitaplar -->
+                <div class="recent-books-section mb-4">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-clock me-2"></i>
+                            Son Eklenen Kitaplar
+                        </h3>
+                        <a asp-controller="Library" asp-action="Index" class="view-all-link">
+                            <i class="fas fa-arrow-right me-1"></i>
+                            Kütüphanemi Gör
+                        </a>
+                    </div>
+                    <div class="books-grid">
+                        @foreach (var userBook in Model.RecentlyAddedBooks.Take(4))
+                        {
+                            <div class="book-card">
+                                <div class="book-cover">
+                                    @if (!string.IsNullOrEmpty(userBook.Book.ThumbnailUrl))
+                                    {
+                                        <img src="@userBook.Book.ThumbnailUrl" alt="@userBook.Book.Title" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-book book-cover-placeholder"></i>
+                                    }
+                                </div>
+                                <h6 class="book-title">@userBook.Book.Title</h6>
+                                <p class="book-author">@userBook.Book.Authors</p>
+                                <div class="book-status @($"status-{userBook.Status.ToString().ToLower()}")">
+                                    @userBook.Status.GetDisplayName()
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- Empty state -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h3 class="empty-title">Kütüphaneni Oluşturmaya Başla!</h3>
+                <p class="empty-text">
+                    Henüz kütüphanende kitap yok. Hemen arama yaparak favori kitaplarını eklemeye başla.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a asp-controller="BookSearch" asp-action="Index" class="empty-action">
+                        <i class="fas fa-search me-2"></i>
+                        Kitap Ara
+                    </a>
+                    <a asp-controller="BookSearch" asp-action="Popular" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-fire me-2"></i>
+                        Popüler Kitaplar
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hızlı Kitap Ekleme -->
+            <div class="quick-add-section">
+                <h3 class="quick-add-title">Hızlı Kitap Ekleme</h3>
+                <div class="quick-add-grid">
+                    <a asp-controller="BookSearch" asp-action="Index" class="quick-add-btn">
+                        <div class="quick-add-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <span class="quick-add-text">Google'da Ara</span>
+                    </a>
+                    <a asp-controller="Library" asp-action="AddManual" class="quick-add-btn">
+                        <div class="quick-add-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <span class="quick-add-text">Manuel Ekle</span>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- Landing page for non-authenticated users -->
+    <div class="container py-5">
+        <!-- Hero Section -->
+        <div class="welcome-banner text-center">
+            <h1 class="welcome-title">
+                <i class="fas fa-book-reader me-3"></i>
+                BookTracker
+            </h1>
+            <p class="welcome-subtitle">
+                Kişisel kitap kütüphanenizi dijital ortamda yönetin. <br>
+                Okuma hedeflerinizi takip edin ve kitap serüveninizi keşfedin.
+            </p>
+            <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Hemen Başla
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Giriş Yap
+                </a>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-12 text-center mb-4">
+                <h2>Neden BookTracker?</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-search fa-3x mb-3" style="color: #000000;"></i>
+                        <h5 class="card-title">Google Books Entegrasyonu</h5>
+                        <p class="card-text">Milyonlarca kitap arasından arama yapın ve kütüphanenize kolayca ekleyin.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-tasks fa-3x mb-3" style="color: #000000;"></i>
+                        <h5 class="card-title">Okuma Durumu Takibi</h5>
+                        <p class="card-text">Hangi kitabı okuyorsunuz, hangilerini bitirdiniz? Tüm ilerlemenizi takip edin.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-chart-line fa-3x mb-3" style="color: #000000;"></i>
+                        <h5 class="card-title">Detaylı İstatistikler</h5>
+                        <p class="card-text">Okuma alışkanlıklarınızı analiz edin ve hedeflerinizi belirleyin.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

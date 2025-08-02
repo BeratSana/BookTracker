@@ -1,0 +1,199 @@
+@model BookTracker.ViewModels.AdminBooksStatisticsViewModel
+@{
+    ViewData["Title"] = "Kitap İstatistikleri";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-chart-line me-2"></i>
+            Kitap İstatistikleri
+        </h1>
+        <p class="page-subtitle">Sistem genelinde kitap istatistiklerini görüntüleyin</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <a href="/Admin/Books" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>
+                Kitap Yönetimine Dön
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-book" style="font-size: 2rem; color: #000000;"></i>
+                    </div>
+                    <h3 class="stats-number">@Model.TotalBooks</h3>
+                    <p class="stats-label">Toplam Kitap</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-users" style="font-size: 2rem; color: #000000;"></i>
+                    </div>
+                    <h3 class="stats-number">@Model.TotalReaders</h3>
+                    <p class="stats-label">Toplam Okuyucu</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-star" style="font-size: 2rem; color: #000000;"></i>
+                    </div>
+                    <h3 class="stats-number">@Model.AverageRating.ToString("F1")</h3>
+                    <p class="stats-label">Ortalama Puan</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="stats-icon mb-3">
+                        <i class="fas fa-tags" style="font-size: 2rem; color: #000000;"></i>
+                    </div>
+                    <h3 class="stats-number">@Model.TotalCategories</h3>
+                    <p class="stats-label">Toplam Kategori</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Books -->
+    @if (Model.PopularBooks?.Any() == true)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-fire me-2"></i>
+                            En Popüler Kitaplar
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var book in Model.PopularBooks.Take(6))
+                            {
+                                <div class="col-md-2 mb-3">
+                                    <div class="text-center">
+                                        @if (!string.IsNullOrEmpty(book.ThumbnailUrl))
+                                        {
+                                            <img src="@book.ThumbnailUrl" alt="@book.Title" 
+                                                 class="img-fluid rounded shadow-sm mb-2" 
+                                                 style="max-height: 120px; width: auto;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center mb-2" 
+                                                 style="height: 120px; width: 80px; margin: 0 auto;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        }
+                                        <h6 class="small">@book.Title</h6>
+                                        <small class="text-muted">@book.UserCount okuyucu</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Top Rated Books -->
+    @if (Model.TopRatedBooks?.Any() == true)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-star me-2"></i>
+                            En Yüksek Puanlı Kitaplar
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var book in Model.TopRatedBooks.Take(6))
+                            {
+                                <div class="col-md-2 mb-3">
+                                    <div class="text-center">
+                                        @if (!string.IsNullOrEmpty(book.ThumbnailUrl))
+                                        {
+                                            <img src="@book.ThumbnailUrl" alt="@book.Title" 
+                                                 class="img-fluid rounded shadow-sm mb-2" 
+                                                 style="max-height: 120px; width: auto;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center mb-2" 
+                                                 style="height: 120px; width: 80px; margin: 0 auto;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        }
+                                        <h6 class="small">@book.Title</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-star text-warning"></i>
+                                            @book.AverageRating.ToString("F1")
+                                        </small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Category Statistics -->
+    @if (Model.CategoryStatistics?.Any() == true)
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            Kategori İstatistikleri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var category in Model.CategoryStatistics.Take(10))
+                            {
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center p-2 border rounded">
+                                        <span class="fw-bold">@category.Key</span>
+                                        <span class="badge bg-primary">@category.Value kitap</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

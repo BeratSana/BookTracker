@@ -1,0 +1,375 @@
+@model BookTracker.ViewModels.BookSearchViewModel
+@{
+    ViewData["Title"] = "Kitap Ara";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/booksearch.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-search me-2"></i>
+            Kitap Arama
+        </h1>
+        <p class="page-subtitle">Google Books'tan milyonlarca kitap arasından arama yapın</p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="get" asp-action="Search" class="d-flex gap-3 align-items-end">
+                        <div class="flex-grow-1">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-book me-1"></i>
+                                Kitap Adı, Yazar veya ISBN
+                            </label>
+                            <input type="text" name="query" value="@Model.SearchQuery" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="Örn: Harry Potter, Stephen King, 9780439139595..." 
+                                   required />
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="fas fa-search me-2"></i>
+                                Ara
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.HasSearched)
+    {
+        @if (Model.HasResults)
+        {
+            <!-- Results Header -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-list me-2 text-success"></i>
+                            "@Model.SearchQuery" için <span class="text-primary">@Model.TotalItems.ToString("N0")</span> sonuç bulundu
+                        </h4>
+                        <small class="text-muted">
+                            Sayfa @Model.CurrentPage / @Model.TotalPages
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Results -->
+            <div class="row">
+                @foreach (var book in Model.Books)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="card h-100 shadow-sm border-0 book-card">
+                            <div class="position-relative">
+                                @if (!string.IsNullOrEmpty(book.VolumeInfo?.ImageLinks?.Thumbnail))
+                                {
+                                    <img src="@book.VolumeInfo.ImageLinks.Thumbnail" 
+                                         alt="@book.VolumeInfo?.Title" 
+                                         class="card-img-top book-thumbnail"
+                                         style="height: 250px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                         style="height: 250px;">
+                                        <i class="fas fa-book fa-3x text-muted"></i>
+                                    </div>
+                                }
+                                
+                                <!-- Book status badge -->
+                                @if (Model.UserLibraryBookIds.Contains(book.Id))
+                                {
+                                    <span class="position-absolute top-0 end-0 m-2 badge bg-success">
+                                        <i class="fas fa-check me-1"></i>
+                                        Kütüphanende
+                                    </span>
+                                }
+                            </div>
+                            
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title fw-bold line-clamp-2">@book.VolumeInfo?.Title</h6>
+                                <p class="card-text text-muted small mb-2">
+                                    @if (book.VolumeInfo?.Authors?.Any() == true)
+                                    {
+                                        @string.Join(", ", book.VolumeInfo.Authors)
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Yazar bilgisi yok</span>
+                                    }
+                                </p>
+                                
+                                @if (!string.IsNullOrEmpty(book.VolumeInfo?.PublishedDate))
+                                {
+                                    <small class="text-muted mb-2">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        @book.VolumeInfo.PublishedDate
+                                    </small>
+                                }
+
+                                <div class="mt-auto">
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-outline-info btn-sm" 
+                                                data-bs-toggle="modal" data-bs-target="#bookDetailsModal"
+                                                onclick="loadBookDetails('@book.Id')">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Detaylar
+                                        </button>
+                                        
+                                        @if (!Model.UserLibraryBookIds.Contains(book.Id))
+                                        {
+                                            <button type="button" class="btn btn-primary btn-sm add-to-library-btn" 
+                                                    data-book-id="@book.Id" data-book-title="@book.VolumeInfo?.Title">
+                                                <i class="fas fa-plus me-1"></i>
+                                                Kütüphaneye Ekle
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="btn btn-success btn-sm disabled">
+                                                <i class="fas fa-check me-1"></i>
+                                                Kütüphanende
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <nav aria-label="Arama sonuçları sayfalama">
+                            <ul class="pagination justify-content-center">
+                                @if (Model.HasPreviousPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" asp-action="Search" asp-route-query="@Model.SearchQuery" asp-route-page="@(Model.CurrentPage - 1)">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                }
+
+                                @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                                {
+                                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                        <a class="page-link" asp-action="Search" asp-route-query="@Model.SearchQuery" asp-route-page="@i">@i</a>
+                                    </li>
+                                }
+
+                                @if (Model.HasNextPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" asp-action="Search" asp-route-query="@Model.SearchQuery" asp-route-page="@(Model.CurrentPage + 1)">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- No Results -->
+            <div class="row justify-content-center">
+                <div class="col-lg-6 text-center py-5">
+                    <i class="fas fa-search fa-5x text-muted mb-4"></i>
+                    <h3 class="fw-bold mb-3">Sonuç Bulunamadı</h3>
+                    <p class="text-muted mb-4">
+                        "@Model.SearchQuery" için herhangi bir kitap bulunamadı. Farklı anahtar kelimeler deneyin.
+                    </p>
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <span class="badge bg-light text-dark">Harry Potter</span>
+                        <span class="badge bg-light text-dark">Stephen King</span>
+                        <span class="badge bg-light text-dark">Sabahattin Ali</span>
+                        <span class="badge bg-light text-dark">Orhan Pamuk</span>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <!-- Initial State -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center py-5">
+                <i class="fas fa-search fa-5x text-primary mb-4"></i>
+                <h3 class="fw-bold mb-3">Kitap Arama</h3>
+                <p class="lead text-muted mb-4">
+                    Google Books'un geniş kütüphanesinden favori kitaplarınızı bulun ve kişisel kütüphanenize ekleyin.
+                </p>
+                <div class="row text-start">
+                    <div class="col-md-4 mb-3">
+                        <h6 class="fw-bold text-success">
+                            <i class="fas fa-book me-2"></i>
+                            Kitap Adı ile Ara
+                        </h6>
+                        <small class="text-muted">Harry Potter, 1984, Suç ve Ceza</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h6 class="fw-bold text-info">
+                            <i class="fas fa-user-edit me-2"></i>
+                            Yazar Adı ile Ara
+                        </h6>
+                        <small class="text-muted">Stephen King, Agatha Christie</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h6 class="fw-bold text-warning">
+                            <i class="fas fa-barcode me-2"></i>
+                            ISBN ile Ara
+                        </h6>
+                        <small class="text-muted">9780439139595</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Book Details Modal -->
+<div class="modal fade" id="bookDetailsModal" tabindex="-1" aria-labelledby="bookDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bookDetailsModalLabel">
+                    <i class="fas fa-book me-2"></i>
+                    Kitap Detayları
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="bookDetailsContent">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Book details modal
+        function loadBookDetails(bookId) {
+            $('#bookDetailsContent').html(`
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                </div>
+            `);
+            
+            $.get('@Url.Action("BookDetails", "BookSearch")', { googleBookId: bookId })
+                .done(function(data) {
+                    $('#bookDetailsContent').html(data);
+                })
+                .fail(function() {
+                    $('#bookDetailsContent').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Kitap detayları yüklenirken bir hata oluştu.
+                        </div>
+                    `);
+                });
+        }
+
+        // Add to library
+        $(document).on('click', '.add-to-library-btn', function() {
+            const btn = $(this);
+            const bookId = btn.data('book-id');
+            const bookTitle = btn.data('book-title');
+            const originalHtml = btn.html();
+            
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Ekleniyor...');
+            
+            $.post('@Url.Action("AddToLibrary", "BookSearch")', {
+                googleBookId: bookId,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            })
+            .done(function(response) {
+                if (response.success) {
+                    btn.removeClass('btn-primary').addClass('btn-success')
+                       .html('<i class="fas fa-check me-1"></i>Kütüphanende')
+                       .prop('disabled', true);
+                    
+                    // Toast notification
+                    showToast('success', response.message);
+                } else {
+                    btn.prop('disabled', false).html(originalHtml);
+                    showToast('error', response.message || 'Kitap eklenirken bir hata oluştu.');
+                }
+            })
+            .fail(function() {
+                btn.prop('disabled', false).html(originalHtml);
+                showToast('error', 'Beklenmeyen bir hata oluştu.');
+            });
+        });
+
+        function showToast(type, message) {
+            const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const title = type === 'success' ? 'Başarılı' : 'Hata';
+            
+            const toast = $(`
+                <div class="toast border-0 ${toastClass} text-white" role="alert">
+                    <div class="toast-header ${toastClass} text-white border-0">
+                        <i class="fas ${iconClass} me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">${message}</div>
+                </div>
+            `);
+            
+            $('.toast-container').append(toast);
+            const bsToast = new bootstrap.Toast(toast[0], { autohide: true, delay: 5000 });
+            bsToast.show();
+            
+            // Remove from DOM after hide
+            toast.on('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+    </script>
+
+    <style>
+        .book-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        }
+        .book-thumbnail {
+            transition: transform 0.2s ease-in-out;
+        }
+        .book-card:hover .book-thumbnail {
+            transform: scale(1.05);
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+}

@@ -1,0 +1,221 @@
+@model BookTracker.ViewModels.AdminEditBookViewModel
+
+@{
+    ViewData["Title"] = "Kitap Düzenle";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-edit me-2"></i>
+            Kitap Düzenle
+        </h1>
+        <p class="page-subtitle">@Model.Title bilgilerini düzenleyin</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <a href="/Admin/Books" class="btn btn-outline-secondary btn-lg me-2">
+                <i class="fas fa-arrow-left me-2"></i>
+                Kitap Listesine Dön
+            </a>
+            <a href="/Admin/Books/Details/@Model.Id" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-eye me-2"></i>
+                Detayları Gör
+            </a>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book me-2"></i>
+                        Kitap Bilgileri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input asp-for="Id" type="hidden" />
+
+                        <div class="row">
+                            <!-- Google Books ID -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="GoogleBooksId" class="form-label"></label>
+                                <input asp-for="GoogleBooksId" class="form-control" readonly />
+                                <span asp-validation-for="GoogleBooksId" class="text-danger"></span>
+                                <div class="form-text">Google Books API'den gelen benzersiz kimlik</div>
+                            </div>
+
+                            <!-- Title -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Title" class="form-label"></label>
+                                <input asp-for="Title" class="form-control" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+
+                            <!-- Authors -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Authors" class="form-label"></label>
+                                <input asp-for="Authors" class="form-control" />
+                                <span asp-validation-for="Authors" class="text-danger"></span>
+                                <div class="form-text">Birden fazla yazar varsa virgülle ayırın</div>
+                            </div>
+
+                            <!-- Categories -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Categories" class="form-label"></label>
+                                <input asp-for="Categories" class="form-control" />
+                                <span asp-validation-for="Categories" class="text-danger"></span>
+                                <div class="form-text">Birden fazla kategori varsa virgülle ayırın</div>
+                            </div>
+
+                            <!-- Published Date -->
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="PublishedDate" class="form-label"></label>
+                                <input asp-for="PublishedDate" class="form-control" />
+                                <span asp-validation-for="PublishedDate" class="text-danger"></span>
+                                <div class="form-text">Örn: 2023, Ocak 2023, 2023-01-15</div>
+                            </div>
+
+                            <!-- Page Count -->
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="PageCount" class="form-label"></label>
+                                <input asp-for="PageCount" class="form-control" type="number" min="1" max="10000" />
+                                <span asp-validation-for="PageCount" class="text-danger"></span>
+                            </div>
+
+                            <!-- Language -->
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Language" class="form-label"></label>
+                                <input asp-for="Language" class="form-control" />
+                                <span asp-validation-for="Language" class="text-danger"></span>
+                                <div class="form-text">Örn: tr, en, fr</div>
+                            </div>
+
+                            <!-- ISBN-10 -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ISBN10" class="form-label"></label>
+                                <input asp-for="ISBN10" class="form-control" />
+                                <span asp-validation-for="ISBN10" class="text-danger"></span>
+                            </div>
+
+                            <!-- ISBN-13 -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ISBN13" class="form-label"></label>
+                                <input asp-for="ISBN13" class="form-control" />
+                                <span asp-validation-for="ISBN13" class="text-danger"></span>
+                            </div>
+
+                            <!-- Thumbnail URL -->
+                            <div class="col-12 mb-3">
+                                <label asp-for="ThumbnailUrl" class="form-label"></label>
+                                <input asp-for="ThumbnailUrl" class="form-control" type="url" />
+                                <span asp-validation-for="ThumbnailUrl" class="text-danger"></span>
+                                <div class="form-text">Kitap kapağının resim URL'si</div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="col-12 mb-3">
+                                <label asp-for="Description" class="form-label"></label>
+                                <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                                <div class="form-text">Kitap açıklaması veya özeti</div>
+                            </div>
+                        </div>
+
+                        <!-- Current Cover Preview -->
+                        @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+                        {
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label class="form-label">Mevcut Kapak Resmi:</label>
+                                    <div class="text-center">
+                                        <img src="@Model.ThumbnailUrl" alt="@Model.Title" 
+                                             class="img-thumbnail" style="max-height: 200px;"
+                                             onerror="this.src='/images/no-book-cover.png';">
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-success btn-lg me-2">
+                                    <i class="fas fa-save me-2"></i>
+                                    Değişiklikleri Kaydet
+                                </button>
+                                <a href="/Admin/Books" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-times me-2"></i>
+                                    İptal
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Form validation enhancement
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const submitBtn = document.querySelector('button[type="submit"]');
+            
+            form.addEventListener('submit', function(e) {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...';
+                submitBtn.disabled = true;
+            });
+
+            // Preview thumbnail on URL change
+            const thumbnailInput = document.getElementById('ThumbnailUrl');
+            if (thumbnailInput) {
+                thumbnailInput.addEventListener('input', function() {
+                    const url = this.value;
+                    const existingPreview = document.getElementById('thumbnail-preview');
+                    
+                    if (existingPreview) {
+                        existingPreview.remove();
+                    }
+                    
+                    if (url && isValidUrl(url)) {
+                        const preview = document.createElement('div');
+                        preview.id = 'thumbnail-preview';
+                        preview.className = 'mt-2 text-center';
+                        preview.innerHTML = `
+                            <small class="text-muted">Yeni kapak önizlemesi:</small><br>
+                            <img src="${url}" alt="Önizleme" class="img-thumbnail mt-1" style="max-height: 150px;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div class="text-danger small mt-1" style="display: none;">Resim yüklenemedi</div>
+                        `;
+                        thumbnailInput.parentNode.appendChild(preview);
+                    }
+                });
+            }
+            
+            function isValidUrl(string) {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+        });
+    </script>
+}

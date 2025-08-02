@@ -1,0 +1,237 @@
+@model BookTracker.ViewModels.AdminEditUserViewModel
+@using BookTracker.Models
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-user-edit me-2"></i>
+            Kullanıcı Düzenle
+        </h1>
+        <p class="page-subtitle">@Model.FirstName @Model.LastName kullanıcısının bilgilerini düzenleyin</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <a asp-area="Admin" asp-controller="Users" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-lg me-2">
+                <i class="fas fa-arrow-left me-2"></i>
+                Detaylara Dön
+            </a>
+            <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-list me-2"></i>
+                Kullanıcı Listesi
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Kullanıcı Bilgilerini Düzenle
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-area="Admin" asp-controller="Users" asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <!-- Personal Information -->
+                        <h6 class="border-bottom pb-2 mb-3">Kişisel Bilgiler</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1"></i>
+                                    Ad
+                                </label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1"></i>
+                                    Soyad
+                                </label>
+                                <input asp-for="LastName" class="form-control" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                <i class="fas fa-envelope me-1"></i>
+                                Email
+                            </label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Biography" class="form-label fw-bold">
+                                <i class="fas fa-pen-fancy me-1"></i>
+                                Biyografi
+                            </label>
+                            <textarea asp-for="Biography" class="form-control" rows="3" 
+                                      placeholder="Kullanıcı hakkında açıklama..."></textarea>
+                            <span asp-validation-for="Biography" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Status and Roles -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">Hesap Durumu ve Roller</h6>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsActive" class="form-check-input" />
+                                    <label asp-for="IsActive" class="form-check-label fw-bold">
+                                        <i class="fas fa-toggle-on me-1"></i>
+                                        Hesap Aktif
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    Pasif hesaplar sisteme giriş yapamaz.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user-tag me-1"></i>
+                                Kullanıcı Rolleri
+                            </label>
+                            <div class="row">
+                                @for (int i = 0; i < Model.AvailableRoles.Count; i++)
+                                {
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input type="hidden" name="AvailableRoles[@i].Name" value="@Model.AvailableRoles[i].Name" />
+                                            <input type="checkbox" name="AvailableRoles[@i].IsSelected" value="true" 
+                                                   class="form-check-input" id="role_@i"
+                                                   @(Model.AvailableRoles[i].IsSelected ? "checked" : "") />
+                                            <input type="hidden" name="AvailableRoles[@i].IsSelected" value="false" />
+                                            <label class="form-check-label" for="role_@i">
+                                                @Model.AvailableRoles[i].Name
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <small class="form-text text-muted">
+                                Admin rolü tüm yetkileri verir, User rolü normal kullanıcı yetkilerini verir.
+                            </small>
+                        </div>
+
+                        <!-- User Book Statistics -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">Kitap İstatistikleri</h6>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-primary mb-1">@Model.TotalBooks</h4>
+                                    <small class="text-muted">Toplam Kitap</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-success mb-1">@Model.ReadCount</h4>
+                                    <small class="text-muted">Okunmuş</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-warning mb-1">@Model.CurrentlyReadingCount</h4>
+                                    <small class="text-muted">Okunuyor</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-info mb-1">@Model.WantToReadCount</h4>
+                                    <small class="text-muted">İstek Listesi</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.UserBooks.Any())
+                        {
+                            <div class="mb-4">
+                                <h6 class="mb-3">
+                                    <i class="fas fa-books me-1"></i>
+                                    Son Eklenen Kitaplar (Son 5)
+                                </h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Kitap</th>
+                                                <th>Durum</th>
+                                                <th>Eklenme Tarihi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var userBook in Model.UserBooks.OrderByDescending(ub => ub.AddedDate).Take(5))
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@userBook.Book.Title</strong><br>
+                                                        <small class="text-muted">@userBook.Book.Authors</small>
+                                                    </td>
+                                                    <td>
+                                                        <span class="@userBook.Status.GetBadgeClass()">
+                                                            @userBook.Status.GetDisplayName()
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <small>@userBook.AddedDate.ToString("dd.MM.yyyy")</small>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-area="Admin" asp-controller="Users" asp-action="Details" asp-route-id="@Model.Id" 
+                               class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>
+                                İptal
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>
+                                Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Form validation and user experience improvements
+        $(document).ready(function() {
+            // Smooth form interactions
+            $('.form-check-input').change(function() {
+                $(this).closest('.form-check').toggleClass('text-primary', this.checked);
+            });
+
+            // Initialize current state
+            $('.form-check-input:checked').closest('.form-check').addClass('text-primary');
+        });
+    </script>
+}

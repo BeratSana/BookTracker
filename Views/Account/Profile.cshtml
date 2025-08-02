@@ -1,0 +1,232 @@
+@model BookTracker.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Profil";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/profile.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-user-circle me-2"></i>
+            Profil Bilgileri
+        </h1>
+        <p class="page-subtitle">Hesap bilgilerinizi buradan güncelleyebilirsiniz</p>
+    </div>
+
+    <div class="row">
+
+        <!-- Profile Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Kişisel Bilgiler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1 text-primary"></i>
+                                    Ad
+                                </label>
+                                <input asp-for="FirstName" class="form-control form-control-lg" placeholder="Adınız" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1 text-primary"></i>
+                                    Soyad
+                                </label>
+                                <input asp-for="LastName" class="form-control form-control-lg" placeholder="Soyadınız" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                <i class="fas fa-envelope me-1 text-info"></i>
+                                Email Adresi
+                            </label>
+                            <input asp-for="Email" class="form-control form-control-lg bg-light" readonly />
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Email adresi değiştirilemez.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ProfileImage" class="form-label fw-bold">
+                                <i class="fas fa-image me-1 text-warning"></i>
+                                Profil Resmi
+                            </label>
+                            <input asp-for="ProfileImage" type="file" class="form-control form-control-lg" 
+                                   accept="image/*" />
+                            <span asp-validation-for="ProfileImage" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                JPG, PNG veya GIF formatında resim seçin. Maksimum 5MB.
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+                            {
+                                <div class="mt-2">
+                                    <small class="text-muted">Mevcut profil resmi:</small>
+                                    <div class="mt-1">
+                                        <img src="@Model.ProfileImageUrl" alt="Mevcut Profil Resmi" 
+                                             class="img-thumbnail" style="max-width: 100px; max-height: 100px;">
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Biography" class="form-label fw-bold">
+                                <i class="fas fa-pen-fancy me-1 text-success"></i>
+                                Hakkımda
+                            </label>
+                            <textarea asp-for="Biography" class="form-control" rows="4" 
+                                      placeholder="Kendiniz hakkında birkaç kelime yazın..."></textarea>
+                            <span asp-validation-for="Biography" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                En fazla 1000 karakter.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="fas fa-save me-2"></i>
+                                Değişiklikleri Kaydet
+                            </button>
+                            <a asp-action="ChangePassword" class="btn btn-outline-warning btn-lg px-4">
+                                <i class="fas fa-key me-2"></i>
+                                Şifre Değiştir
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Stats -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Hesap Özeti
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3 p-3 bg-light rounded">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-calendar-check fa-2x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Kayıt Tarihi</h6>
+                            <small class="text-muted">@DateTime.Now.ToString("dd.MM.yyyy")</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3 p-3 bg-light rounded">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-sign-in-alt fa-2x text-success"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Son Giriş</h6>
+                            <small class="text-muted">Şimdi aktif</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-shield-alt fa-2x text-info"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Hesap Durumu</h6>
+                            <span class="badge bg-success">Aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Hızlı İşlemler
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Library" asp-action="Index" class="btn btn-outline-primary">
+                            <i class="fas fa-books me-2"></i>
+                            Kütüphanemi Gör
+                        </a>
+                        <a asp-controller="Library" asp-action="Statistics" class="btn btn-outline-success">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            İstatistiklerim
+                        </a>
+                        <a asp-controller="BookSearch" asp-action="Index" class="btn btn-outline-info">
+                            <i class="fas fa-search me-2"></i>
+                            Kitap Ara
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+        // Profile image preview
+        $('input[name="ProfileImageUrl"]').on('input', function() {
+            const url = $(this).val();
+            if (url) {
+                // Simple URL validation
+                const isValidUrl = /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+                if (isValidUrl) {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                } else {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                }
+            } else {
+                $(this).removeClass('is-valid is-invalid');
+            }
+        });
+        
+        // Character counter for biography
+        const biographyTextarea = $('textarea[name="Biography"]');
+        const maxLength = 1000;
+        
+        function updateCharCounter() {
+            const currentLength = biographyTextarea.val().length;
+            const remaining = maxLength - currentLength;
+            
+            let counterHtml = `<i class="fas fa-info-circle me-1"></i>`;
+            if (remaining >= 0) {
+                counterHtml += `En fazla 1000 karakter. <span class="text-primary">${remaining}</span> karakter kaldı.`;
+            } else {
+                counterHtml += `<span class="text-danger">Karakter sınırını ${Math.abs(remaining)} karakter aştınız!</span>`;
+            }
+            
+            biographyTextarea.next('.text-danger').next('.form-text').html(counterHtml);
+        }
+        
+        biographyTextarea.on('input', updateCharCounter);
+        updateCharCounter(); // Initial call
+    </script>
+}

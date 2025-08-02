@@ -1,0 +1,135 @@
+@model BookTracker.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/account.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-sign-in-alt me-2"></i>
+            Giriş Yap
+        </h1>
+        <p class="page-subtitle">BookTracker hesabınıza giriş yapın</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-body p-4">
+                    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>
+                                Email Adresi
+                            </label>
+                            <input asp-for="Email" class="form-control form-control-lg" placeholder="email@example.com" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>
+                                Şifre
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="Password" class="form-control form-control-lg" 
+                                       type="password" placeholder="Şifrenizi girin" />
+                                <button class="btn btn-outline-secondary toggle-password" type="button" 
+                                        data-target="Password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
+                            <label asp-for="RememberMe" class="form-check-label" for="rememberMe">
+                                Beni hatırla
+                            </label>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Giriş Yap
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="mb-0">
+                                Henüz hesabınız yok mu? 
+                                <a asp-action="Register" class="text-decoration-none fw-bold">
+                                    Kayıt olun
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Demo Account Info -->
+            <div class="card mt-3 border-info">
+                <div class="card-body bg-info bg-opacity-10">
+                    <h6 class="card-title text-info">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Demo Hesap Bilgileri
+                    </h6>
+                    <p class="card-text small mb-1">
+                        <strong>Admin:</strong> admin@booktracker.com / Admin123!
+                    </p>
+                    <p class="card-text small mb-0">
+                        Veya yeni bir hesap oluşturabilirsiniz.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+        $(document).ready(function() {
+            // Toggle password visibility
+            $('.toggle-password').click(function() {
+                const target = $(this).data('target');
+                const input = $(`input[name="${target}"]`);
+                const icon = $(this).find('i');
+                
+                if (input.attr('type') === 'password') {
+                    input.attr('type', 'text');
+                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                    $(this).attr('title', 'Şifreyi gizle');
+                } else {
+                    input.attr('type', 'password');
+                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                    $(this).attr('title', 'Şifreyi göster');
+                }
+            });
+            
+            // Initialize tooltip
+            $('.toggle-password').attr('title', 'Şifreyi göster');
+        });
+    </script>
+    
+    <style>
+        .toggle-password {
+            cursor: pointer;
+            border-left: 0;
+        }
+        
+        .input-group .form-control:focus + .toggle-password {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+    </style>
+}

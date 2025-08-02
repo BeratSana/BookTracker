@@ -1,0 +1,316 @@
+@model BookTracker.ViewModels.AdminUserDetailsViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Detayları";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-user me-2"></i>
+            Kullanıcı Detayları
+        </h1>
+        <p class="page-subtitle">@Model.FirstName @Model.LastName kullanıcısının detay bilgileri</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-primary btn-lg me-2">
+                <i class="fas fa-arrow-left me-2"></i>
+                Kullanıcı Listesi
+            </a>
+            <a asp-area="Admin" asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-edit me-2"></i>
+                Düzenle
+            </a>
+            @if (Model.Email != "admin@booktracker.com")
+            {
+                <button type="button" class="btn btn-outline-danger btn-lg" onclick="confirmUserDelete('@Model.Id', '@Model.FirstName @Model.LastName')">
+                    <i class="fas fa-trash me-2"></i>
+                    Deaktive Et
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- User Information -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Kişisel Bilgiler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Ad:</strong></div>
+                        <div class="col-8">@Model.FirstName</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Soyad:</strong></div>
+                        <div class="col-8">@Model.LastName</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Email:</strong></div>
+                        <div class="col-8">@Model.Email</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Roller:</strong></div>
+                        <div class="col-8">
+                            @foreach (var role in Model.Roles)
+                            {
+                                <span class="badge bg-primary me-1">@role</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Kayıt Tarihi:</strong></div>
+                        <div class="col-8">@Model.RegistrationDate.ToString("dd MMMM yyyy")</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Son Giriş:</strong></div>
+                        <div class="col-8">
+                            @if (Model.LastLoginDate.HasValue)
+                            {
+                                @Model.LastLoginDate.Value.ToString("dd MMMM yyyy HH:mm")
+                            }
+                            else
+                            {
+                                <span class="text-muted">Hiç giriş yapmamış</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Durum:</strong></div>
+                        <div class="col-8">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Pasif</span>
+                            }
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Biography))
+                    {
+                        <div class="row">
+                            <div class="col-4"><strong>Biyografi:</strong></div>
+                            <div class="col-8">@Model.Biography</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Image and Statistics -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        İstatistikler
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <!-- Profile Image -->
+                    @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+                    {
+                        <img src="@Model.ProfileImageUrl" alt="Profil Resmi" 
+                             class="rounded-circle mb-3" style="width: 100px; height: 100px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                             style="width: 100px; height: 100px;">
+                            <i class="fas fa-user fa-2x text-muted"></i>
+                        </div>
+                    }
+
+                    <!-- Book Statistics -->
+                    <div class="row text-center mb-3">
+                        <div class="col-3">
+                            <h4 class="text-primary">@Model.ReadCount</h4>
+                            <small class="text-muted">Okunan</small>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="text-warning">@Model.CurrentlyReadingCount</h4>
+                            <small class="text-muted">Okunuyor</small>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="text-info">@Model.WantToReadCount</h4>
+                            <small class="text-muted">İstek Listesi</small>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="text-success">@Model.FavoriteCount</h4>
+                            <small class="text-muted">Favoriler</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Reading Progress -->
+                    @if (Model.TotalBooks > 0)
+                    {
+                        <div class="row text-center mb-3">
+                            <div class="col-12">
+                                <h5 class="text-muted">Okuma Oranı</h5>
+                                <div class="progress" style="height: 20px;">
+                                    @{
+                                        var readPercentage = (double)Model.ReadCount / Model.TotalBooks * 100;
+                                        var currentlyReadingPercentage = (double)Model.CurrentlyReadingCount / Model.TotalBooks * 100;
+                                    }
+                                    <div class="progress-bar bg-success" style="width: @(readPercentage)%"></div>
+                                    <div class="progress-bar bg-warning" style="width: @(currentlyReadingPercentage)%"></div>
+                                </div>
+                                <small class="text-muted">
+                                    %@(readPercentage.ToString("F1")) Tamamlandı, 
+                                    %@(currentlyReadingPercentage.ToString("F1")) Devam Ediyor
+                                </small>
+                            </div>
+                        </div>
+                    }
+                    
+                    <!-- Average Rating -->
+                    @if (Model.AverageRating > 0)
+                    {
+                        <div class="row text-center">
+                            <div class="col-12">
+                                <h5 class="text-muted">Ortalama Puanı</h5>
+                                <h3 class="text-warning">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Math.Floor(Model.AverageRating))
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        else if (i - 0.5 <= Model.AverageRating)
+                                        {
+                                            <i class="fas fa-star-half-alt"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                    }
+                                    <span class="ms-2">@Model.AverageRating.ToString("F1")</span>
+                                </h3>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.RecentBooks?.Any() == true)
+    {
+        <!-- Recent Books -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clock me-2"></i>
+                            Son Eklenen Kitaplar
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var userBook in Model.RecentBooks.Take(6))
+                            {
+                                <div class="col-md-2 mb-3">
+                                    <div class="text-center">
+                                        @if (!string.IsNullOrEmpty(userBook.Book.ThumbnailUrl))
+                                        {
+                                            <img src="@userBook.Book.ThumbnailUrl" alt="@userBook.Book.Title" 
+                                                 class="img-fluid rounded shadow-sm mb-2" 
+                                                 style="max-height: 120px; width: auto;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center mb-2" 
+                                                 style="height: 120px; width: 80px; margin: 0 auto;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        }
+                                        <h6 class="small">@userBook.Book.Title</h6>
+                                        <small class="text-muted">@userBook.Status.ToString()</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        function confirmUserDelete(userId, userName) {
+            if (confirm(`"${userName}" kullanıcısını deaktive etmek istediğinizden emin misiniz?\n\nKullanıcı sisteme giriş yapamayacak ancak verileri korunacaktır.`)) {
+                // Show loading
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deaktive Ediliyor...';
+                btn.disabled = true;
+                
+                // Send AJAX request
+                const formData = new FormData();
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+                
+                fetch('@Url.Action("Delete", "Users", new { area = "Admin" })/' + userId, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('success', data.message);
+                        setTimeout(() => {
+                            window.location.href = '@Url.Action("Index", "Users", new { area = "Admin" })';
+                        }, 1500);
+                    } else {
+                        showAlert('error', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('error', 'Kullanıcı deaktive edilirken bir hata oluştu.');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+            }
+        }
+        
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+}

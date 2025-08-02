@@ -1,0 +1,488 @@
+@model BookTracker.ViewModels.LibraryIndexViewModel
+@{
+    ViewData["Title"] = "Kütüphanem";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/library.css" asp-append-version="true" />
+}
+
+<!-- Anti-forgery Token for AJAX -->
+@Html.AntiForgeryToken()
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-books me-2"></i>
+            Kişisel Kütüphanem
+        </h1>
+        <p class="page-subtitle">
+            @if (Model.TotalCount > 0)
+            {
+                <span>Toplam @Model.TotalCount kitap</span>
+                @if (Model.CurrentStatus.HasValue)
+                {
+                    <span> - @Model.CurrentStatus.Value.GetDisplayName() durumunda</span>
+                }
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <span> - "@Model.SearchTerm" araması</span>
+                }
+            }
+            else
+            {
+                <span>Henüz kitap eklenmemiş</span>
+            }
+        </p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4 text-center">
+        <div class="col-12">
+            <a asp-controller="BookSearch" asp-action="Index" class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-search me-2"></i>
+                Kitap Ara
+            </a>
+            <a asp-controller="Library" asp-action="AddManual" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>
+                Manuel Ekle
+            </a>
+        </div>
+    </div>
+
+    @if (Model.TotalCount > 0)
+    {
+        <!-- Filters -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="get" class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-filter me-1"></i>
+                                    Durum Filtresi
+                                </label>
+                                <select name="status" class="form-select">
+                                    <option value="">Tüm Durumlar</option>
+                                    <option value="1" selected="@(Model.CurrentStatus == BookTracker.Models.ReadingStatus.WantToRead)">
+                                        📚 Okumak İstiyorum
+                                    </option>
+                                    <option value="2" selected="@(Model.CurrentStatus == BookTracker.Models.ReadingStatus.CurrentlyReading)">
+                                        📖 Şu Anda Okuyorum
+                                    </option>
+                                    <option value="3" selected="@(Model.CurrentStatus == BookTracker.Models.ReadingStatus.Read)">
+                                        ✅ Okudum
+                                    </option>
+                                    <option value="4" selected="@(Model.CurrentStatus == BookTracker.Models.ReadingStatus.DidNotFinish)">
+                                        ❌ Yarıda Bıraktım
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-search me-1"></i>
+                                    Kitap Ara
+                                </label>
+                                <input type="text" name="search" value="@Model.SearchTerm" 
+                                       class="form-control" placeholder="Kitap adı veya yazar adı..." />
+                            </div>
+                            <div class="col-md-2">
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-1"></i>
+                                        Filtrele
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="row">
+            @foreach (var userBook in Model.UserBooks)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="card h-100 shadow-sm border-0 library-book-card">
+                        <div class="position-relative book-cover-container">
+                            @if (!string.IsNullOrEmpty(userBook.Book.ThumbnailUrl))
+                            {
+                                <img src="@userBook.Book.ThumbnailUrl" 
+                                     alt="@userBook.Book.Title" 
+                                     class="book-thumbnail"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="book-placeholder" style="display: none;">
+                                    <i class="fas fa-book fa-3x text-muted"></i>
+                                    <small class="text-muted mt-2">Kapak bulunamadı</small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="book-placeholder">
+                                    <i class="fas fa-book fa-3x text-muted"></i>
+                                    <small class="text-muted mt-2">Kapak yok</small>
+                                </div>
+                            }
+                            
+                            <!-- Status Badge -->
+                            <span class="position-absolute top-0 start-0 m-2 badge @GetStatusBadgeClass(userBook.Status)">
+                                @GetStatusIcon(userBook.Status)
+                                @userBook.Status.GetDisplayName()
+                            </span>
+                            
+                            <!-- Favorite Badge -->
+                            @if (userBook.IsFavorite)
+                            {
+                                <span class="position-absolute top-0 end-0 m-2 badge bg-danger">
+                                    <i class="fas fa-heart"></i>
+                                </span>
+                            }
+                            
+                            <!-- Rating -->
+                            @if (userBook.Rating.HasValue)
+                            {
+                                <div class="position-absolute bottom-0 start-0 m-2">
+                                    <span class="badge bg-warning text-dark">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="fas fa-star @(i <= userBook.Rating.Value ? "text-warning" : "text-muted")"></i>
+                                        }
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title fw-bold line-clamp-2">@userBook.Book.Title</h6>
+                            <p class="card-text text-muted small mb-2">
+                                @userBook.Book.Authors
+                            </p>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-plus me-1"></i>
+                                    @userBook.AddedDate.ToString("dd.MM.yyyy")'de eklendi
+                                </small>
+                            </div>
+
+                            @if (userBook.StartDate.HasValue || userBook.FinishDate.HasValue)
+                            {
+                                <div class="mb-2">
+                                    @if (userBook.StartDate.HasValue)
+                                    {
+                                        <small class="text-info d-block">
+                                            <i class="fas fa-play me-1"></i>
+                                            @userBook.StartDate.Value.ToString("dd.MM.yyyy")'de başlandı
+                                        </small>
+                                    }
+                                    @if (userBook.FinishDate.HasValue)
+                                    {
+                                        <small class="text-success d-block">
+                                            <i class="fas fa-check me-1"></i>
+                                            @userBook.FinishDate.Value.ToString("dd.MM.yyyy")'de bitirildi
+                                        </small>
+                                    }
+                                </div>
+                            }
+
+                            <div class="mt-auto">
+                                <!-- Hızlı Durum Değişikliği -->
+                                <div class="quick-status-section mb-2">
+                                    <label class="form-label small fw-bold">Hızlı Durum:</label>
+                                    <select class="form-select form-select-sm quick-status-change" 
+                                            data-userbook-id="@userBook.Id" 
+                                            data-current-status="@((int)userBook.Status)">
+                                        <option value="1" selected="@(userBook.Status == ReadingStatus.WantToRead)">
+                                            📚 Okumak İstiyorum
+                                        </option>
+                                        <option value="2" selected="@(userBook.Status == ReadingStatus.CurrentlyReading)">
+                                            📖 Okuyorum
+                                        </option>
+                                        <option value="3" selected="@(userBook.Status == ReadingStatus.Read)">
+                                            ✅ Okudum
+                                        </option>
+                                        <option value="4" selected="@(userBook.Status == ReadingStatus.DidNotFinish)">
+                                            ❌ Yarım Bıraktım
+                                        </option>
+                                    </select>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <a asp-action="Details" asp-route-id="@userBook.Id" 
+                                       class="btn btn-outline-info btn-sm">
+                                        <i class="fas fa-eye me-1"></i>
+                                        Detaylar
+                                    </a>
+                                    <div class="btn-group">
+                                        <a asp-action="Edit" asp-route-id="@userBook.Id" 
+                                           class="btn btn-primary btn-sm">
+                                            <i class="fas fa-edit me-1"></i>
+                                            Düzenle
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-sm delete-book-btn" 
+                                                data-book-id="@userBook.Id" data-book-title="@userBook.Book.Title">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="row mt-4">
+                <div class="col-12">
+                    <nav aria-label="Kütüphane sayfalama">
+                        <ul class="pagination justify-content-center">
+                            @if (Model.HasPreviousPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-route-page="@(Model.CurrentPage - 1)" 
+                                       asp-route-status="@Model.CurrentStatus" asp-route-search="@Model.SearchTerm">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                            }
+
+                            @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-route-page="@i" 
+                                       asp-route-status="@Model.CurrentStatus" asp-route-search="@Model.SearchTerm">@i</a>
+                                </li>
+                            }
+
+                            @if (Model.HasNextPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-route-page="@(Model.CurrentPage + 1)" 
+                                       asp-route-status="@Model.CurrentStatus" asp-route-search="@Model.SearchTerm">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center py-5">
+                <i class="fas fa-book-open fa-5x text-muted mb-4"></i>
+                <h3 class="fw-bold mb-3">Kütüphaneniz Boş</h3>
+                <p class="lead text-muted mb-4">
+                    @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.CurrentStatus.HasValue)
+                    {
+                        <span>Arama kriterlerinize uygun kitap bulunamadı.</span>
+                    }
+                    else
+                    {
+                        <span>Henüz kütüphanenize kitap eklememişsiniz. Hemen başlayın!</span>
+                    }
+                </p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.CurrentStatus.HasValue)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-list me-2"></i>
+                            Tüm Kitapları Göster
+                        </a>
+                    }
+                    <a asp-controller="BookSearch" asp-action="Index" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search me-2"></i>
+                        Kitap Ara
+                    </a>
+                    <a asp-controller="BookSearch" asp-action="Popular" class="btn btn-outline-danger btn-lg">
+                        <i class="fas fa-fire me-2"></i>
+                        Popüler Kitaplar
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+
+@functions {
+    private string GetStatusBadgeClass(BookTracker.Models.ReadingStatus status)
+    {
+        return status switch
+        {
+            BookTracker.Models.ReadingStatus.WantToRead => "bg-secondary",
+            BookTracker.Models.ReadingStatus.CurrentlyReading => "bg-warning text-dark",
+            BookTracker.Models.ReadingStatus.Read => "bg-success",
+            BookTracker.Models.ReadingStatus.DidNotFinish => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusIcon(BookTracker.Models.ReadingStatus status)
+    {
+        return status switch
+        {
+            BookTracker.Models.ReadingStatus.WantToRead => "📚",
+            BookTracker.Models.ReadingStatus.CurrentlyReading => "📖",
+            BookTracker.Models.ReadingStatus.Read => "✅",
+            BookTracker.Models.ReadingStatus.DidNotFinish => "❌",
+            _ => "📚"
+        };
+    }
+}
+
+@{
+    // Add extension method for ReadingStatus display names
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Delete book confirmation
+            $(document).on('click', '.delete-book-btn', function() {
+                const bookId = $(this).data('book-id');
+                const bookTitle = $(this).data('book-title');
+                
+                if (confirm(`"${bookTitle}" kitabını kütüphanenizden kaldırmak istediğinizden emin misiniz?`)) {
+                    // Create and submit delete form
+                    const form = $('<form>', {
+                        method: 'POST',
+                        action: '@Url.Action("Delete", "Library")'
+                    });
+                    
+                    form.append($('<input>', {
+                        type: 'hidden',
+                        name: 'id',
+                        value: bookId
+                    }));
+                    
+                    form.append($('<input>', {
+                        type: 'hidden',
+                        name: '__RequestVerificationToken',
+                        value: $('input[name="__RequestVerificationToken"]').val()
+                    }));
+                    
+                    $('body').append(form);
+                    form.submit();
+                }
+            });
+
+            // Hızlı durum değişikliği
+            $('.quick-status-change').on('change', function() {
+                const userBookId = $(this).data('userbook-id');
+                const newStatus = $(this).val();
+                const currentStatus = $(this).data('current-status');
+                const $statusBadge = $(this).closest('.card').find('.badge');
+                const $dropdown = $(this);
+                
+                // Eğer aynı durum seçildiyse hiçbir şey yapma
+                if (newStatus == currentStatus) {
+                    return;
+                }
+                
+                // Loading durumu
+                $dropdown.prop('disabled', true);
+                
+                $.ajax({
+                    url: '@Url.Action("UpdateStatus", "Library")',
+                    type: 'POST',
+                    data: {
+                        id: userBookId,
+                        status: newStatus,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Status badge'i güncelle
+                            $statusBadge.removeClass('bg-secondary bg-warning bg-success bg-danger text-dark')
+                                       .addClass(response.statusClass)
+                                       .text(response.statusIcon + ' ' + response.newStatus);
+                            
+                            // Dropdown'da yeni durumu kaydet
+                            $dropdown.data('current-status', newStatus);
+                            
+                            // Success toast göster
+                            showToast('success', response.message);
+                            
+                            // Sayfa istatistiklerini güncelle (başlıktaki sayıları)
+                            setTimeout(function() {
+                                location.reload(); // Basit çözüm - sayfayı yenile
+                            }, 1500);
+                            
+                        } else {
+                            // Hata durumunda eski seçimi geri yükle
+                            $dropdown.val(currentStatus);
+                            showToast('error', response.message || 'Durum güncellenirken bir hata oluştu.');
+                        }
+                    },
+                    error: function() {
+                        // Hata durumunda eski seçimi geri yükle
+                        $dropdown.val(currentStatus);
+                        showToast('error', 'Sunucu hatası oluştu. Lütfen tekrar deneyin.');
+                    },
+                    complete: function() {
+                        // Loading durumunu kapat
+                        $dropdown.prop('disabled', false);
+                    }
+                });
+            });
+            
+            // Toast notification fonksiyonu
+            function showToast(type, message) {
+                const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+                const toastHtml = `
+                    <div class="toast align-items-center text-white ${toastClass} border-0" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                `;
+                
+                // Toast container'ı kontrol et, yoksa oluştur
+                let toastContainer = $('.toast-container');
+                if (toastContainer.length === 0) {
+                    $('body').append('<div class="toast-container position-fixed top-0 end-0 p-3"></div>');
+                    toastContainer = $('.toast-container');
+                }
+                
+                // Toast'ı ekle ve göster
+                const $toast = $(toastHtml);
+                toastContainer.append($toast);
+                
+                const toast = new bootstrap.Toast($toast[0]);
+                toast.show();
+                
+                // Toast kapandıktan sonra DOM'dan kaldır
+                $toast.on('hidden.bs.toast', function() {
+                    $(this).remove();
+                });
+            }
+        });
+    </script>
+}
+
+@{
+    ViewData["AdditionalCSS"] = @"
+        <style>
+            .badge { font-size: 0.75em; }
+            .btn-group > .btn { border-radius: 0; }
+            .btn-group > .btn:first-child { border-radius: 8px 0 0 8px; }
+            .btn-group > .btn:last-child { border-radius: 0 8px 8px 0; }
+        </style>
+    ";
+}

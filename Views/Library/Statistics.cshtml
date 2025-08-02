@@ -1,0 +1,487 @@
+@model BookTracker.ViewModels.LibraryStatisticsViewModel
+@{
+    ViewData["Title"] = "Okuma İstatistiklerim";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/statistics.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-chart-line me-2"></i>
+            Okuma İstatistiklerim
+        </h1>
+        <p class="page-subtitle">Okuma alışkanlıklarınız ve ilerlemeniz hakkında detaylar</p>
+    </div>
+
+    <!-- Main Statistics Cards -->
+    <div class="row mb-4">
+        <!-- Total Books -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white h-100 stats-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="fw-bold mb-1">@Model.TotalBooks</h3>
+                            <p class="mb-0 opacity-75">Toplam Kitap</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-books fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Read Books -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white h-100 stats-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="fw-bold mb-1">@Model.BooksRead</h3>
+                            <p class="mb-0 opacity-75">Okunan Kitap</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                    @if (Model.TotalBooks > 0)
+                    {
+                        <div class="progress mt-2" style="height: 4px;">
+                            <div class="progress-bar bg-light" style="width: @(((double)Model.BooksRead / Model.TotalBooks) * 100)%"></div>
+                        </div>
+                        <small class="opacity-75">@(((double)Model.BooksRead / Model.TotalBooks * 100).ToString("F1"))% tamamlandı</small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Currently Reading -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-dark h-100 stats-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="fw-bold mb-1">@Model.CurrentlyReading</h3>
+                            <p class="mb-0 opacity-75">Şu An Okuyor</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-book-open fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Want to Read -->
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-secondary text-white h-100 stats-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="fw-bold mb-1">@Model.WantToRead</h3>
+                            <p class="mb-0 opacity-75">Okumak İstiyor</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-bookmark fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Statistics -->
+    <div class="row mb-4">
+        <!-- Favorites -->
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-danger h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                    <h4 class="fw-bold mb-1">@Model.FavoriteBooks</h4>
+                    <small class="text-muted">Favori Kitap</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Rating -->
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-warning h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold mb-1">@Model.AverageRating.ToString("F1")</h4>
+                    <small class="text-muted">Ortalama Puan</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Pages -->
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-info h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-2x text-info mb-2"></i>
+                    <h4 class="fw-bold mb-1">@Model.TotalPagesRead.ToString("N0")</h4>
+                    <small class="text-muted">Okunan Sayfa</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Did Not Finish -->
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-danger h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                    <h4 class="fw-bold mb-1">@Model.DidNotFinish</h4>
+                    <small class="text-muted">Yarıda Bırakılan</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reading Days -->
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-success h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-check fa-2x text-success mb-2"></i>
+                    <h4 class="fw-bold mb-1">@DateTime.Now.Subtract(Model.MemberSince).Days</h4>
+                    <small class="text-muted">Üyelik Günü</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- This Year -->
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card border-primary h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-year fa-2x text-primary mb-2"></i>
+                    <h4 class="fw-bold mb-1">@Model.BooksReadThisYear</h4>
+                    <small class="text-muted">Bu Yıl Okunan</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Detailed Stats -->
+    <div class="row">
+        <!-- Reading Status Chart -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Okuma Durumu Dağılımı
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reading Progress -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Aylık Okuma Trendi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <!-- Recently Added -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Son Eklenen Kitaplar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentlyAdded.Any())
+                    {
+                        @foreach (var book in Model.RecentlyAdded.Take(5))
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                @if (!string.IsNullOrEmpty(book.Book.ThumbnailUrl))
+                                {
+                                    <img src="@book.Book.ThumbnailUrl" alt="@book.Book.Title" 
+                                         class="rounded me-3" style="width: 40px; height: 60px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 60px;">
+                                        <i class="fas fa-book text-muted"></i>
+                                    </div>
+                                }
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 fw-bold">@book.Book.Title</h6>
+                                    <small class="text-muted">@book.Book.Authors</small>
+                                    <div>
+                                        <small class="text-success">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            @book.AddedDate.ToString("dd MMM yyyy")
+                                        </small>
+                                    </div>
+                                </div>
+                                <span class="badge @book.Status.GetBadgeClass()">
+                                    @book.Status.GetEmojiIcon()
+                                </span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-plus fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Henüz kitap eklenmemiş.</p>
+                            <a asp-action="AddManual" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                İlk Kitabı Ekle
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recently Finished -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-double me-2"></i>
+                        Son Bitirilen Kitaplar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentlyFinished.Any())
+                    {
+                        @foreach (var book in Model.RecentlyFinished.Take(5))
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                @if (!string.IsNullOrEmpty(book.Book.ThumbnailUrl))
+                                {
+                                    <img src="@book.Book.ThumbnailUrl" alt="@book.Book.Title" 
+                                         class="rounded me-3" style="width: 40px; height: 60px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 60px;">
+                                        <i class="fas fa-book text-muted"></i>
+                                    </div>
+                                }
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 fw-bold">@book.Book.Title</h6>
+                                    <small class="text-muted">@book.Book.Authors</small>
+                                    <div>
+                                        <small class="text-primary">
+                                            <i class="fas fa-flag-checkered me-1"></i>
+                                            @book.FinishDate?.ToString("dd MMM yyyy")
+                                        </small>
+                                    </div>
+                                </div>
+                                @if (book.Rating.HasValue)
+                                {
+                                    <div class="text-warning">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="fas fa-star @(i <= book.Rating.Value ? "" : "text-muted")"></i>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-check fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Henüz kitap bitirilmemiş.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="fas fa-books me-2"></i>
+                    Kütüphanemi Gör
+                </a>
+                <a asp-action="AddManual" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus me-2"></i>
+                    Yeni Kitap Ekle
+                </a>
+                <a asp-controller="BookSearch" asp-action="Index" class="btn btn-info btn-lg">
+                    <i class="fas fa-search me-2"></i>
+                    Kitap Ara
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Animate stats cards on load
+            $('.stats-card').each(function(index) {
+                const delay = index * 100;
+                setTimeout(() => {
+                    $(this).addClass('animate-in');
+                }, delay);
+            });
+
+            // Reading Status Pie Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Okudum', 'Şu An Okuyorum', 'Okumak İstiyorum', 'Yarıda Bıraktım'],
+                    datasets: [{
+                        data: [@Model.BooksRead, @Model.CurrentlyReading, @Model.WantToRead, @Model.DidNotFinish],
+                        backgroundColor: [
+                            'rgba(25, 135, 84, 0.8)',   // Success - Read
+                            'rgba(255, 193, 7, 0.8)',   // Warning - Currently Reading
+                            'rgba(108, 117, 125, 0.8)', // Secondary - Want to Read
+                            'rgba(220, 53, 69, 0.8)'    // Danger - Did Not Finish
+                        ],
+                        borderColor: [
+                            'rgba(25, 135, 84, 1)',
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(108, 117, 125, 1)',
+                            'rgba(220, 53, 69, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Monthly Reading Trend (Mock data for demonstration)
+            const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+            const currentMonth = new Date().getMonth();
+            const monthNames = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+            const last6Months = [];
+            const monthlyData = [];
+            
+            for (let i = 5; i >= 0; i--) {
+                const month = (currentMonth - i + 12) % 12;
+                last6Months.push(monthNames[month]);
+                // Generate some mock data based on books read this year
+                monthlyData.push(Math.floor(Math.random() * (@Model.BooksReadThisYear + 1)));
+            }
+
+            new Chart(monthlyCtx, {
+                type: 'line',
+                data: {
+                    labels: last6Months,
+                    datasets: [{
+                        label: 'Okunan Kitap',
+                        data: monthlyData,
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .stats-card {
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .stats-card.animate-in {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #statusChart, #monthlyChart {
+            max-height: 300px;
+        }
+    </style>
+}
+
+@{
+    ViewData["AdditionalCSS"] = @"
+        <style>
+            .bg-gradient-info {
+                background: linear-gradient(135deg, #0dcaf0, #0aa3c7);
+            }
+        </style>
+    ";
+}

@@ -1,0 +1,506 @@
+@model BookTracker.Models.UserBook
+@{
+    ViewData["Title"] = "Kitap Detayları";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/library.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Kütüphaneye Dön
+                </a>
+            </div>
+
+            <!-- Book Details Card -->
+            <div class="card shadow-lg border-0 book-details-card">
+                <div class="row g-0">
+                    <!-- Book Cover -->
+                    <div class="col-md-4 text-center p-4">
+                        <div class="book-cover-details-container">
+                            @if (!string.IsNullOrEmpty(Model.Book.ThumbnailUrl))
+                            {
+                                <img src="@Model.Book.ThumbnailUrl" alt="@Model.Book.Title" 
+                                     class="book-cover-large"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="book-placeholder-large" style="display: none;">
+                                    <i class="fas fa-book fa-4x text-muted"></i>
+                                    <small class="text-muted mt-3">Kapak bulunamadı</small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="book-placeholder-large">
+                                    <i class="fas fa-book fa-4x text-muted"></i>
+                                    <small class="text-muted mt-3">Kapak mevcut değil</small>
+                                </div>
+                            }
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="mt-4 d-grid gap-2">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-lg">
+                                <i class="fas fa-edit me-2"></i>
+                                Düzenle
+                            </a>
+                            <button type="button" class="btn btn-danger delete-book-btn" 
+                                    data-book-id="@Model.Id" data-book-title="@Model.Book.Title">
+                                <i class="fas fa-trash me-2"></i>
+                                Kaldır
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Book Information -->
+                    <div class="col-md-8">
+                        <div class="card-body p-4">
+                            <!-- Title and Status -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h2 class="card-title fw-bold text-primary mb-0">@Model.Book.Title</h2>
+                                <span class="badge @Model.Status.GetBadgeClass() fs-6">
+                                    @Model.Status.GetEmojiIcon()
+                                    @Model.Status.GetDisplayName()
+                                </span>
+                            </div>
+
+                            <!-- Author -->
+                            <p class="text-muted fs-5 mb-3">
+                                <i class="fas fa-user-edit me-2"></i>
+                                @Model.Book.Authors
+                            </p>
+
+                            <!-- Rating and Favorite -->
+                            <div class="d-flex align-items-center mb-4">
+                                @if (Model.Rating.HasValue)
+                                {
+                                    <div class="me-4">
+                                        <div class="d-flex align-items-center">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star @(i <= Model.Rating.Value ? "text-warning" : "text-muted") me-1"></i>
+                                            }
+                                            <span class="ms-2 fw-bold">@Model.Rating.Value/5</span>
+                                        </div>
+                                    </div>
+                                }
+                                @if (Model.IsFavorite)
+                                {
+                                    <span class="badge bg-danger fs-6">
+                                        <i class="fas fa-heart me-1"></i>
+                                        Favori
+                                    </span>
+                                }
+                            </div>
+
+                            <!-- Description -->
+                            @if (!string.IsNullOrEmpty(Model.Book.Description))
+                            {
+                                <div class="mb-4">
+                                    <h5 class="fw-bold mb-2">
+                                        <i class="fas fa-align-left me-2 text-info"></i>
+                                        Açıklama
+                                    </h5>
+                                    <p class="text-muted description-text">@Model.Book.Description</p>
+                                </div>
+                            }
+
+                            <!-- Book Details Grid -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="fw-bold mb-3">
+                                        <i class="fas fa-info-circle me-2 text-secondary"></i>
+                                        Kitap Bilgileri
+                                    </h5>
+                                </div>
+                                
+                                @if (!string.IsNullOrEmpty(Model.Book.PublishedDate))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="detail-item">
+                                            <i class="fas fa-calendar text-warning me-2"></i>
+                                            <strong>Yayın Tarihi:</strong>
+                                            <span class="ms-2">@Model.Book.PublishedDate</span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (Model.Book.PageCount.HasValue && Model.Book.PageCount > 0)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="detail-item">
+                                            <i class="fas fa-file-alt text-success me-2"></i>
+                                            <strong>Sayfa Sayısı:</strong>
+                                            <span class="ms-2">@Model.Book.PageCount.Value.ToString("N0")</span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrEmpty(Model.Book.Categories))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="detail-item">
+                                            <i class="fas fa-tags text-danger me-2"></i>
+                                            <strong>Kategoriler:</strong>
+                                            <div class="mt-1">
+                                                @foreach (var category in Model.Book.Categories.Split(','))
+                                                {
+                                                    <span class="badge bg-light text-dark me-1">@category.Trim()</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrEmpty(Model.Book.Language))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="detail-item">
+                                            <i class="fas fa-language text-primary me-2"></i>
+                                            <strong>Dil:</strong>
+                                            <span class="ms-2">@GetLanguageName(Model.Book.Language)</span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrEmpty(Model.Book.ISBN10))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="detail-item">
+                                            <i class="fas fa-barcode text-info me-2"></i>
+                                            <strong>ISBN-10:</strong>
+                                            <span class="ms-2 font-monospace">@Model.Book.ISBN10</span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrEmpty(Model.Book.ISBN13))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="detail-item">
+                                            <i class="fas fa-barcode text-info me-2"></i>
+                                            <strong>ISBN-13:</strong>
+                                            <span class="ms-2 font-monospace">@Model.Book.ISBN13</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Reading Timeline -->
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-timeline me-2 text-success"></i>
+                                    Okuma Geçmişi
+                                </h5>
+                                <div class="timeline">
+                                    <div class="timeline-item">
+                                        <div class="timeline-icon bg-primary">
+                                            <i class="fas fa-plus text-white"></i>
+                                        </div>
+                                        <div class="timeline-content">
+                                            <h6 class="mb-1">Kütüphaneye Eklendi</h6>
+                                            <small class="text-muted">@Model.AddedDate.ToString("dd MMMM yyyy, HH:mm")</small>
+                                        </div>
+                                    </div>
+
+                                    @if (Model.StartDate.HasValue)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-icon bg-warning">
+                                                <i class="fas fa-play text-white"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">Okumaya Başlandı</h6>
+                                                <small class="text-muted">@Model.StartDate?.ToString("dd MMMM yyyy")</small>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    @if (Model.FinishDate.HasValue)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-icon bg-success">
+                                                <i class="fas fa-check text-white"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">Okundu</h6>
+                                                <small class="text-muted">@Model.FinishDate?.ToString("dd MMMM yyyy")</small>
+                                                @if (Model.StartDate.HasValue)
+                                                {
+                                                    var duration = (Model.FinishDate!.Value - Model.StartDate!.Value).Days;
+                                                    <div class="mt-1">
+                                                        <small class="badge bg-light text-dark">
+                                                            @duration gün sürdü
+                                                        </small>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+
+                                    @if (Model.LastUpdated != Model.AddedDate)
+                                    {
+                                        <div class="timeline-item">
+                                            <div class="timeline-icon bg-secondary">
+                                                <i class="fas fa-edit text-white"></i>
+                                            </div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">Son Güncelleme</h6>
+                                                <small class="text-muted">@Model.LastUpdated.ToString("dd MMMM yyyy, HH:mm")</small>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            @if (!string.IsNullOrEmpty(Model.Notes))
+                            {
+                                <div class="mb-4">
+                                    <h5 class="fw-bold mb-3">
+                                        <i class="fas fa-sticky-note me-2 text-warning"></i>
+                                        Notlarım
+                                    </h5>
+                                    <div class="notes-container">
+                                        <p class="notes-text">@Model.Notes</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Delete book confirmation
+            $('.delete-book-btn').click(function() {
+                const bookId = $(this).data('book-id');
+                const bookTitle = $(this).data('book-title');
+                
+                if (confirm(`"${bookTitle}" kitabını kütüphanenizden kaldırmak istediğinizden emin misiniz?`)) {
+                    // Create and submit delete form
+                    const form = $('<form>', {
+                        method: 'POST',
+                        action: '@Url.Action("Delete", "Library")'
+                    });
+                    
+                    form.append($('<input>', {
+                        type: 'hidden',
+                        name: 'id',
+                        value: bookId
+                    }));
+                    
+                    form.append($('<input>', {
+                        type: 'hidden',
+                        name: '__RequestVerificationToken',
+                        value: $('input[name="__RequestVerificationToken"]').val()
+                    }));
+                    
+                    $('body').append(form);
+                    form.submit();
+                }
+            });
+
+            // Animate elements on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-in');
+                    }
+                });
+            }, observerOptions);
+
+            // Observe timeline items
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                observer.observe(item);
+            });
+
+            // Book cover hover effect
+            $('.book-cover-large').hover(
+                function() {
+                    $(this).addClass('book-hover');
+                },
+                function() {
+                    $(this).removeClass('book-hover');
+                }
+            );
+
+            // Description expand/collapse for long text
+            const descriptionText = $('.description-text');
+            if (descriptionText.text().length > 300) {
+                const fullText = descriptionText.text();
+                const shortText = fullText.substring(0, 300) + '...';
+                
+                descriptionText.text(shortText);
+                descriptionText.after(`
+                    <button class="btn btn-link p-0 expand-description" type="button">
+                        <i class="fas fa-chevron-down me-1"></i>
+                        Devamını oku
+                    </button>
+                `);
+
+                $('.expand-description').click(function() {
+                    const isExpanded = $(this).hasClass('expanded');
+                    
+                    if (isExpanded) {
+                        descriptionText.text(shortText);
+                        $(this).html('<i class="fas fa-chevron-down me-1"></i>Devamını oku');
+                        $(this).removeClass('expanded');
+                    } else {
+                        descriptionText.text(fullText);
+                        $(this).html('<i class="fas fa-chevron-up me-1"></i>Daha az göster');
+                        $(this).addClass('expanded');
+                    }
+                });
+            }
+        });
+    </script>
+
+    <style>
+        .book-details-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+            @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .book-cover-large {
+            transition: all 0.3s ease;
+        }
+
+        .book-cover-large.book-hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .detail-item {
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #0d6efd, #198754);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s ease;
+        }
+
+        .timeline-item.animate-in {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -22px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 3px solid #0d6efd;
+        }
+
+        .notes-container {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            font-style: italic;
+        }
+
+        .notes-text {
+            margin: 0;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .badge.fs-6 {
+            font-size: 0.9rem !important;
+        }
+
+        .font-monospace {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+}
+
+@functions {
+    private string GetLanguageName(string languageCode)
+    {
+        return languageCode switch
+        {
+            "tr" => "Türkçe",
+            "en" => "İngilizce",
+            "fr" => "Fransızca",
+            "de" => "Almanca",
+            "es" => "İspanyolca",
+            "it" => "İtalyanca",
+            "ru" => "Rusça",
+            "ar" => "Arapça",
+            "ja" => "Japonca",
+            "ko" => "Korece",
+            "zh" => "Çince",
+            _ => languageCode?.ToUpper() ?? "Bilinmiyor"
+        };
+    }
+}

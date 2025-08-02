@@ -1,0 +1,553 @@
+@model BookTracker.ViewModels.EditUserBookViewModel
+@{
+    ViewData["Title"] = "Kitap Düzenle";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/library.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-edit me-2"></i>
+            Kitap Düzenle
+        </h1>
+        <p class="page-subtitle">Kitabınızın okuma durumunu ve notlarınızı güncelleyin</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="card shadow border-0 mb-4 edit-book-header">
+                <div class="card-body p-4">
+                    <!-- Book Info Display -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 text-center">
+                            @if (!string.IsNullOrEmpty(ViewBag.BookThumbnail as string))
+                            {
+                                <img src="@ViewBag.BookThumbnail" alt="Kitap Kapağı" 
+                                     class="img-fluid rounded shadow book-cover-preview"
+                                     style="max-height: 200px; width: auto;">
+                            }
+                            else
+                            {
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center shadow" 
+                                     style="height: 200px; width: 140px; margin: 0 auto;">
+                                    <i class="fas fa-book fa-3x text-muted"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-9">
+                            <h4 class="fw-bold text-primary mb-2">@ViewBag.BookTitle</h4>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-user me-1"></i>
+                                <strong>Yazar:</strong> @ViewBag.BookAuthors
+                            </p>
+                            @if (!string.IsNullOrEmpty(ViewBag.BookPublishedDate as string))
+                            {
+                                <p class="text-muted mb-2">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    <strong>Yayın Tarihi:</strong> @ViewBag.BookPublishedDate
+                                </p>
+                            }
+                            @if (ViewBag.BookPageCount != null && (int)ViewBag.BookPageCount > 0)
+                            {
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-file-alt me-1"></i>
+                                    <strong>Sayfa Sayısı:</strong> @ViewBag.BookPageCount
+                                </p>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Edit Form -->
+                    <form asp-action="Edit" method="post" class="needs-validation" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger slide-down" role="alert"></div>
+                        
+                        <input asp-for="UserBookId" type="hidden" />
+                        
+                        <!-- Reading Status -->
+                        <div class="mb-4">
+                            <label asp-for="Status" class="form-label fw-bold">
+                                <i class="fas fa-bookmark me-1 text-primary"></i>
+                                Okuma Durumu
+                            </label>
+                            <select asp-for="Status" class="form-select form-select-lg status-select">
+                                <option value="1">📚 Okumak İstiyorum</option>
+                                <option value="2">📖 Şu Anda Okuyorum</option>
+                                <option value="3">✅ Okudum</option>
+                                <option value="4">❌ Yarıda Bıraktım</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Start Date Group -->
+                        <div class="start-date-group mb-4" style="display: none;">
+                            <label asp-for="StartDate" class="form-label fw-bold">
+                                <i class="fas fa-play me-1 text-success"></i>
+                                Başlama Tarihi
+                            </label>
+                            <input asp-for="StartDate" class="form-control form-control-lg date-input" type="date" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Kitabı okumaya başladığınız tarihi seçin
+                            </div>
+                        </div>
+
+                        <!-- Finish Date Group -->
+                        <div class="finish-date-group mb-4" style="display: none;">
+                            <label asp-for="FinishDate" class="form-label fw-bold">
+                                <i class="fas fa-flag-checkered me-1 text-danger"></i>
+                                Bitiş Tarihi
+                            </label>
+                            <input asp-for="FinishDate" class="form-control form-control-lg date-input" type="date" />
+                            <span asp-validation-for="FinishDate" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Kitabı bitirdiğiniz tarihi seçin
+                            </div>
+                        </div>
+
+                        <!-- Reading Progress Group (for currently reading) -->
+                        <div class="progress-group mb-4" style="display: none;">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-percentage me-1 text-info"></i>
+                                Okuma İlerlemesi
+                            </label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Okuduğunuz Sayfa</label>
+                                    <input type="number" class="form-control" placeholder="0" min="0" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Toplam Sayfa</label>
+                                    <input type="number" class="form-control" value="@ViewBag.BookPageCount" readonly />
+                                </div>
+                            </div>
+                            <div class="progress mt-2">
+                                <div class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Rating Group -->
+                        <div class="rating-group mb-4" style="display: none;">
+                            <label asp-for="Rating" class="form-label fw-bold">
+                                <i class="fas fa-star me-1 text-warning"></i>
+                                Puanınız
+                            </label>
+                            <div class="rating-container">
+                                <div class="star-rating" data-rating="@(Model.Rating ?? 0)">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="fas fa-star star" data-rating="@i"></i>
+                                    }
+                                </div>
+                                <input asp-for="Rating" type="hidden" class="rating-input" />
+                                <div class="rating-text mt-2">
+                                    <span class="badge bg-warning text-dark rating-badge">Puan: <span class="rating-value">@(Model.Rating ?? 0)</span>/5</span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                Yıldızlara tıklayarak 1-5 arası puan verebilirsiniz
+                            </div>
+                        </div>
+
+                        <!-- Favorite Toggle -->
+                        <div class="mb-4">
+                            <div class="form-check form-switch form-check-lg">
+                                <input asp-for="IsFavorite" class="form-check-input favorite-switch" type="checkbox" role="switch" />
+                                <label asp-for="IsFavorite" class="form-check-label fw-bold" style="margin-left: 0.75rem;">
+                                    <i class="fas fa-heart me-2 text-danger"></i>
+                                    <span class="favorite-text">Favorilerime ekle</span>
+                                </label>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Bu kitabı favori kitaplarınız arasına ekler
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label asp-for="Notes" class="form-label fw-bold">
+                                <i class="fas fa-sticky-note me-1 text-info"></i>
+                                Notlarınız
+                            </label>
+                            <textarea asp-for="Notes" class="form-control notes-textarea" rows="6" 
+                                      placeholder="Bu kitap hakkındaki düşüncelerinizi, önemli alıntıları veya notlarınızı buraya yazabilirsiniz..."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                            <div class="form-text d-flex justify-content-between">
+                                <span>
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Kişisel notlarınız ve düşünceleriniz
+                                </span>
+                                <span class="char-counter">
+                                    <span class="current-chars">0</span>/2000
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <button type="submit" class="btn btn-primary btn-lg px-4 save-btn">
+                                <i class="fas fa-save me-2"></i>
+                                <span class="btn-text">Değişiklikleri Kaydet</span>
+                            </button>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@Model.UserBookId" class="btn btn-outline-info btn-lg px-4">
+                                    <i class="fas fa-eye me-2"></i>
+                                    Detaylar
+                                </a>
+                                <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Kütüphaneye Dön
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+        $(document).ready(function() {
+            // Star Rating System
+            let currentRating = parseInt($('.star-rating').data('rating')) || 0;
+            updateStars(currentRating);
+            // Initialize hidden input with current rating
+            $('.rating-input').val(currentRating);
+            
+            $('.star').click(function() {
+                currentRating = parseInt($(this).data('rating'));
+                updateStars(currentRating);
+                $('.rating-input').val(currentRating);
+                
+                // Animate rating change
+                $('.rating-badge').addClass('pulse-animation');
+                setTimeout(() => $('.rating-badge').removeClass('pulse-animation'), 500);
+            });
+            
+            $('.star').hover(
+                function() {
+                    const hoverRating = parseInt($(this).data('rating'));
+                    updateStars(hoverRating, true);
+                },
+                function() {
+                    updateStars(currentRating);
+                }
+            );
+            
+            function updateStars(rating, isHover = false) {
+                $('.star').each(function(index) {
+                    const starRating = index + 1;
+                    if (starRating <= rating) {
+                        $(this).removeClass('far').addClass('fas text-warning');
+                        if (isHover) $(this).addClass('star-hover');
+                    } else {
+                        $(this).removeClass('fas text-warning star-hover').addClass('far text-muted');
+                    }
+                });
+                
+                if (!isHover) {
+                    $('.rating-value').text(rating);
+                }
+            }
+            
+            // Status Change Effects - Dynamic Field Display
+            function updateFieldsBasedOnStatus() {
+                const status = parseInt($('.status-select').val());
+                const startDateGroup = $('.start-date-group');
+                const finishDateGroup = $('.finish-date-group');
+                const ratingGroup = $('.rating-group');
+                const progressGroup = $('.progress-group');
+                
+                // Hide all conditional fields first
+                startDateGroup.hide();
+                finishDateGroup.hide();
+                ratingGroup.hide();
+                progressGroup.hide();
+                
+                switch(status) {
+                    case 1: // Okumak İstiyorum
+                        // Sadece temel alanlar göster
+                        break;
+                        
+                    case 2: // Şu Anda Okuyorum
+                        startDateGroup.slideDown(300);
+                        progressGroup.slideDown(300);
+                        // Auto-fill start date if empty
+                        const startInput = $('input[name="StartDate"]');
+                        if (!startInput.val()) {
+                            startInput.val(new Date().toISOString().split('T')[0]);
+                            startInput.addClass('highlight-field');
+                            setTimeout(() => startInput.removeClass('highlight-field'), 1000);
+                        }
+                        break;
+                        
+                    case 3: // Okudum
+                        startDateGroup.slideDown(300);
+                        finishDateGroup.slideDown(300);
+                        ratingGroup.slideDown(300);
+                        // Auto-fill finish date if empty
+                        const finishInput = $('input[name="FinishDate"]');
+                        if (!finishInput.val()) {
+                            finishInput.val(new Date().toISOString().split('T')[0]);
+                            finishInput.addClass('highlight-field');
+                            setTimeout(() => finishInput.removeClass('highlight-field'), 1000);
+                        }
+                        break;
+                        
+                    case 4: // Yarıda Bıraktım
+                        startDateGroup.slideDown(300);
+                        ratingGroup.slideDown(300);
+                        break;
+                }
+                
+                // Add visual feedback
+                $('.status-select').addClass('field-updated');
+                setTimeout(() => $('.status-select').removeClass('field-updated'), 500);
+            }
+            
+            // Trigger on status change
+            $('.status-select').change(updateFieldsBasedOnStatus);
+            
+            // Initialize on page load
+            updateFieldsBasedOnStatus();
+            
+            // Favorite Toggle Animation
+            $('.favorite-switch').change(function() {
+                const favoriteText = $('.favorite-text');
+                const icon = favoriteText.find('i');
+                
+                if ($(this).is(':checked')) {
+                    favoriteText.addClass('text-danger');
+                    icon.addClass('fas').removeClass('far');
+                    favoriteText.find('span').text('Favorilerimde');
+                } else {
+                    favoriteText.removeClass('text-danger');
+                    icon.addClass('far').removeClass('fas');
+                    favoriteText.find('span').text('Favorilerime ekle');
+                }
+                
+                // Heart animation
+                icon.addClass('heart-pulse');
+                setTimeout(() => icon.removeClass('heart-pulse'), 600);
+            });
+            
+            // Initialize favorite state
+            if ($('.favorite-switch').is(':checked')) {
+                $('.favorite-text').addClass('text-danger');
+                $('.favorite-text i').addClass('fas').removeClass('far');
+                $('.favorite-text span').text('Favorilerimde');
+            }
+            
+            // Notes Character Counter
+            const notesTextarea = $('.notes-textarea');
+            const charCounter = $('.char-counter .current-chars');
+            
+            notesTextarea.on('input', function() {
+                const currentLength = $(this).val().length;
+                charCounter.text(currentLength);
+                
+                if (currentLength > 1800) {
+                    charCounter.parent().addClass('text-warning');
+                } else if (currentLength > 1900) {
+                    charCounter.parent().addClass('text-danger').removeClass('text-warning');
+                } else {
+                    charCounter.parent().removeClass('text-warning text-danger');
+                }
+            });
+            
+            // Initial character count
+            notesTextarea.trigger('input');
+            
+            // Form Submission Animation
+            $('.save-btn').click(function() {
+                const btn = $(this);
+                const btnText = btn.find('.btn-text');
+                const originalText = btnText.text();
+                
+                btn.prop('disabled', true);
+                btnText.html('<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...');
+                
+                // Re-enable button after 3 seconds if form doesn't submit
+                setTimeout(() => {
+                    btn.prop('disabled', false);
+                    btnText.text(originalText);
+                }, 3000);
+            });
+            
+            // Date Validation
+            $('input[type="date"]').change(function() {
+                const startDate = new Date($('input[name="StartDate"]').val());
+                const finishDate = new Date($('input[name="FinishDate"]').val());
+                
+                if (startDate && finishDate && startDate > finishDate) {
+                    $(this).addClass('is-invalid');
+                    showToast('error', 'Bitiş tarihi başlama tarihinden önce olamaz!');
+                } else {
+                    $('input[type="date"]').removeClass('is-invalid');
+                }
+            });
+            
+            // Smooth animations on load
+            $('.edit-book-header').addClass('fade-in-up');
+        });
+        
+        function showToast(type, message) {
+            const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const title = type === 'success' ? 'Başarılı' : 'Hata';
+            
+            const toast = $(`
+                <div class="toast border-0 ${toastClass} text-white" role="alert">
+                    <div class="toast-header ${toastClass} text-white border-0">
+                        <i class="fas ${iconClass} me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">${message}</div>
+                </div>
+            `);
+            
+            $('.toast-container').append(toast);
+            const bsToast = new bootstrap.Toast(toast[0], { autohide: true, delay: 4000 });
+            bsToast.show();
+            
+            toast.on('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+    </script>
+
+    <style>
+        .edit-book-header {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+            @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .book-cover-preview {
+            transition: transform 0.3s ease;
+        }
+        
+        .book-cover-preview:hover {
+            transform: scale(1.05);
+        }
+        
+        .star {
+            cursor: pointer;
+            font-size: 1.5rem;
+            margin-right: 5px;
+            transition: all 0.2s ease;
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .star-hover {
+            transform: scale(1.2) !important;
+        }
+        
+        .pulse-animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+            @@keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .heart-pulse {
+            animation: heartPulse 0.6s ease-in-out;
+        }
+        
+            @@keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(0.9); }
+            75% { transform: scale(1.1); }
+        }
+        
+        .highlight-field {
+            animation: highlight 1s ease-in-out;
+        }
+        
+            @@keyframes highlight {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: rgba(255, 193, 7, 0.2); }
+        }
+        
+        .field-updated {
+            animation: fieldUpdate 0.5s ease-in-out;
+        }
+        
+            @@keyframes fieldUpdate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .slide-down {
+            animation: slideDown 0.3s ease-out;
+        }
+        
+            @@keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .notes-textarea {
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .notes-textarea:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+        
+        .char-counter {
+            font-size: 0.875rem;
+            transition: color 0.3s ease;
+        }
+        
+        .form-check-lg .form-check-input {
+            width: 2.5rem;
+            height: 1.25rem;
+        }
+        
+        .rating-container {
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+    </style>
+}
